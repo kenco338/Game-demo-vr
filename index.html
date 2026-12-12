@@ -164,6 +164,16 @@
   .btn small{display:block;font-weight:500;font-size:12px;opacity:.8}
   .gain{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .gain span{background:#0e2138;border:1px solid #1b4f8a;color:#7fb8ff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+  /* The way out to the top-level VR copy, big and first-screen:
+     embedded panels block WebXR, and the address is hard to find. */
+  .vrsitebtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    width:100%;min-height:60px;margin-top:13px;padding:10px 18px;border-radius:14px;text-decoration:none;
+    background:#1b4f8a;border:2px solid #4da3ff;color:#f2f0eb;text-align:center;
+    font-family:"Alegreya Sans SC",sans-serif;font-weight:800;font-size:20px;letter-spacing:.03em;line-height:1.1;
+    box-shadow:0 8px 22px rgba(27,111,224,.35)}
+  .vrsitebtn:hover{background:#1b6fe0}
+  .vrsitebtn:focus-visible{outline:3px solid #ff8a2a;outline-offset:2px}
+  .vrsitebtn small{font-family:"Alegreya Sans",sans-serif;font-weight:700;font-size:12.5px;color:#b9d9ff;letter-spacing:0}
   .ctrls{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
   .ctrls span{background:#0d0e12;border:1px solid #24344d;color:#aebbd2;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:700}
 
@@ -332,6 +342,14 @@
   .ab.guard{width:76px;height:76px;border-color:rgba(127,184,255,.75);background:rgba(10,22,40,.88);font-size:13px}
   .ab.guard small{color:#7fb8ff}
   .ab.guard.held{border-color:#4da3ff;box-shadow:0 0 0 3px rgba(77,163,255,.35),0 8px 20px rgba(0,0,0,.5)}
+  /* Steady toggled on (touch): filled, not just outlined, so it reads
+     at a glance while the other thumb is on Fire. */
+  .ab.guard.on{background:radial-gradient(circle at 38% 30%,#7fb8ff,#1b6fe0 62%,#1b4f8a);
+    border-color:#d6e9ff;color:#f2f0eb;box-shadow:0 0 0 3px rgba(77,163,255,.55),0 8px 22px rgba(27,111,224,.5)}
+  .ab.guard.on small{color:#e6f1ff}
+  /* A controller in active use takes the screen: the stick and buttons
+     drawn for thumbs go away until the next touch brings them back. */
+  body.padmode #joy,body.padmode .joylabel,body.padmode .abilities{display:none!important}
   .ab.swap{width:76px;height:54px;border-radius:16px;font-size:12px}
   .ab.swap small{color:#ffc08a;font-size:10.5px;font-weight:800}
   #weaponTag{margin-top:6px;color:#ffc08a;font-weight:800;font-size:12.5px;line-height:1.2}
@@ -588,7 +606,7 @@
     <div id="boot" role="status" aria-live="polite">
       <div class="bootcard">
         <h2>Loading Emberwick…</h2>
-        <p>Starting the town, the bell, and the road east.</p>
+        <p>Starting the town, the dead grid, and the road east.</p>
       </div>
     </div>
   </main>
@@ -714,30 +732,30 @@ function diffDef(){
 }
 function runTarget(){ var m=wildsMap(); return {x:7,y:m.rows[7],name:"Hollow Cave"}; }
 var TOWN_CHANGES=["New banners over the plaza","June planted a herb garden","Finn raised a market stall",
-  "Lanterns all down the road","A statue of the first keeper","The forge got a second chimney",
-  "Festival lights in the bell tower","A new house by the gate"];
+  "Lanterns all down the road","A scrap monument by the plaza","The forge got a second chimney",
+  "Floodlights on the signal tower","A new house by the gate"];
 /* Major work, one finished piece per completed loop — all of it standing
    in Emberwick when you walk home, plus one plaza bell per loop. */
 var TOWN_UPGRADES=["Stone east gate","Plaza fountain","Market awnings","Forge chimney",
-  "Watchtower","Lantern arch","New gate house","Golden bell crown"];
+  "Watchtower","Lantern arch","New gate house","Signal array"];
 var BOSS_PATTERNS=[
   {name:"Ring & Spiral",hint:"Rings with one gap, twin spirals, fans"},
-  {name:"Crossfire Choir",hint:"Crosses, aimed bursts, turning gaps"},
+  {name:"Crossfire Grid",hint:"Crosses, aimed bursts, turning gaps"},
   {name:"Crystal Walls",hint:"Bullet walls with one lane, counter-spirals"},
-  {name:"Hunter's Bell",hint:"Lead shots, closing rings, fan bursts"}];
+  {name:"Hunter's Mark",hint:"Lead shots, closing rings, fan bursts"}];
 function bossPatternDef(){ return BOSS_PATTERNS[((S.loop%4)+4)%4]; }
 function mapSeedCode(){ return "WILD-"+S.seed+"-L"+(S.loop+1); }
 var PEOPLE={
-  mara:{name:"Mara",role:"Bell-keeper",color:"#ff8a2a",
-    blurb:"Keeps Emberwick's bell — the one that stopped ringing three nights ago."},
-  finn:{name:"Finn",role:"Smith",color:"#e8834e",
-    blurb:"Half the town's tools came off his anvil. He owes you a favour."},
-  june:{name:"June",role:"Healer",color:"#7fb8ff",
-    blurb:"Grows her remedies behind the chapel and asks no questions."}
+  mara:{name:"Mara",role:"Tower tech",color:"#ff8a2a",
+    blurb:"Runs Emberwick's signal tower. The grid died three nights ago, and she wants it back."},
+  finn:{name:"Finn",role:"Fabricator",color:"#e8834e",
+    blurb:"Half the town's guns and gates came off his bench. He owes you one."},
+  june:{name:"June",role:"Medic",color:"#7fb8ff",
+    blurb:"Patches people up out of a rusted clinic and asks no questions."}
 };
 function emblem(id,size){
   var c=PEOPLE[id]?PEOPLE[id].color:"#ff8a2a", s=size||30, inner="";
-  if(id==="mara") inner='<path d="M16 4c1.6 0 2.6 1.1 2.6 2.6C22 8.4 24 12 24 17l1.6 4H6.4L8 17c0-5 2-8.6 5.4-10.4C13.4 5.1 14.4 4 16 4z" fill="'+c+'"/><circle cx="16" cy="25.5" r="3" fill="'+c+'"/>';
+  if(id==="mara") inner='<path d="M16 29L11 29M16 29L21 29M13 29L16 8L19 29M12.6 20h6.8M13.6 14h4.8" stroke="'+c+'" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="16" cy="6" r="2.6" fill="'+c+'"/><path d="M8 3a10 10 0 0 0 0 7M24 3a10 10 0 0 1 0 7" stroke="'+c+'" stroke-width="2" fill="none" stroke-linecap="round"/>';
   else if(id==="finn") inner='<path d="M4 10h13l11-3-2 6H16l-1.5 4H20v4H9v-4h4L11.5 13H6z" fill="'+c+'"/><rect x="7" y="24" width="18" height="3.4" rx="1.5" fill="'+c+'"/>';
   else if(id==="june") inner='<path d="M16 28C16 18 16 12 16 6" stroke="'+c+'" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M16 15C10 15 6.5 11.5 6 6c5.5-.5 9.5 2.5 10 9z" fill="'+c+'"/><path d="M16 20c6 0 9.5-3.5 10-9-5.5-.5-9.5 2.5-10 9z" fill="'+c+'" opacity=".65"/>';
   else if(id==="town") inner='<path d="M16 3l3 5h-6z" fill="'+c+'"/><rect x="12.5" y="8" width="7" height="18" fill="'+c+'"/><path d="M3 26v-8l6-4v12zM29 26v-8l-6-4v12z" fill="'+c+'" opacity=".7"/>';
@@ -749,7 +767,7 @@ function emblem(id,size){
   else if(id==="spark") inner='<path d="M16 3l3 9 9 4-9 4-3 9-3-9-9-4 9-4z" fill="#ff8a2a"/>';
   else if(id==="cave") inner='<path d="M4 28L8 10l8-6 9 7 3 17h-7c0-6-2-9-5-9s-5 3-5 9z" fill="#a9c2d8"/>';
   else if(id==="loot") inner='<rect x="4" y="12" width="24" height="15" rx="2.5" fill="#6b4a2c"/><path d="M4 13c1-6 6-9 12-9s11 3 12 9z" fill="#8a6238"/><rect x="14" y="4" width="4" height="23" fill="#d9a441"/><rect x="12.5" y="14" width="7" height="7" rx="1.5" fill="#ffc08a"/>';
-  else if(id==="shrine") inner='<path d="M16 3l5 7-2 4h-6l-2-4z" fill="#7fb8ff"/><path d="M11 15h10l2 13H9z" fill="#7d857e"/><rect x="6" y="27" width="20" height="3" rx="1.5" fill="#aebbd2"/>';
+  else if(id==="shrine") inner='<rect x="7" y="5" width="18" height="23" rx="2" fill="#2a3442"/><rect x="10" y="8" width="12" height="6" fill="#7fb8ff"/><path d="M17.5 15l-4 7h3l-2 5 6-8h-3.2z" fill="#ffc08a"/>';
   else if(id==="hazard") inner='<path d="M16 3L29 27H3z" fill="#b84a24"/><path d="M16 8l9 16H7z" fill="#2a140c"/><path d="M16 12l3 7h-2l3 5-7-8h2.5z" fill="#ffc08a"/>';
   return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 32 32" aria-hidden="true">'+inner+'</svg>';
 }
@@ -827,7 +845,7 @@ function newRun(seed){
     scouts:3,                             /* legacy seed fields, kept for old saves */
     hounds:6+Math.floor(r()*3),
     caveAdds:2+Math.floor(r()*2),
-    loot:r()<0.5?"a smith's whetstone":"a chapel tonic",
+    loot:r()<0.5?"a smith's whetstone":"a field tonic",
     encounter:["waystone","spring","snare"][Math.floor(r()*3)],
     fight:null, arena:null, flash:0, shake:0, hitmark:0, swing:0
   };
@@ -836,18 +854,18 @@ newRun(427);
 
 var PLACES={
   town:{name:"Emberwick",kind:"Town · cards"},
-  road:{name:"Bell Road",kind:"Road · ambush"},
+  road:{name:"Ash Road",kind:"Road · ambush"},
   thicket:{name:"The Thicket",kind:"Arena · waves"},
   rocky:{name:"Cave Road",kind:"Road · ambush"},
   cave:{name:"Hollow Cave",kind:"Arena · boss"}
 };
 function objective(){
   return [
-    ["The bell that went quiet","Talk to Mara, the bell-keeper"],
+    ["Three nights dark","Talk to Mara, the tower tech"],
     ["Reach the target, far east","Rapids: short and risky · bridge: long and safe"],
     ["Face the Hollow Warden","Follow the cave road — the cave is narrow, your lantern matters"],
-    ["Ring the bell","Bring the clapper home to Mara"],
-    ["Emberwick rings again","Demo complete — reroll the seed for a new run"]
+    ["Restart the grid","Bring the ignition core home to Mara"],
+    ["Emberwick lights up","Demo complete — reroll the seed for a new run"]
   ][S.stage];
 }
 
@@ -900,8 +918,9 @@ function toast(msg){ S.toast=msg; render(); setTimeout(function(){ if(S.toast===
 
 function introHtml(){
   return '<div class="panel floatpanel"><div class="sub">Narrative · Emberwick</div>'+
-    '<h2>Three nights without a bell</h2>'+
-    '<p>The bell stopped mid-ring. Mara is waiting under the tower.</p>'+
+    '<h2>Three nights dark</h2>'+
+    '<p>The grid died mid-signal. Something east ripped out the ignition core, and Mara is waiting under the tower.</p>'+
+    (onVrSite()?"":'<a class="vrsitebtn" href="'+VR_SITE+'" target="_blank" rel="noopener">Open VR version (GitHub) →<small>kenco338.github.io/Game-demo-vr · the one that works in the Quest</small></a>')+
     '<div class="ctrls"><span>Fast bullet-hell fights · keep moving</span><span>Dash, then Jump = dash-jump</span><span>Rapids short + risky · bridge long + safe</span><span>Death rerolls the map</span><span>Enter VR, up top</span></div>'+
     '<div class="row"><span style="color:#7e8aa0;font-size:12.5px">Map '+mapSeedCode()+' · '+S.weather+'</span><span class="sp"></span>'+
     '<button class="btn" data-act="tutorial">Training</button>'+
@@ -910,7 +929,7 @@ function introHtml(){
 }
 function townHtml(){
   var gives={
-    mara: S.stage===0?["Quest · Mara's lantern",0]:S.stage===3?["Bring her the clapper",0]:S.stage===4?["The bell rings again",1]:["Knows the way east",1],
+    mara: S.stage===0?["Quest · Mara's lantern",0]:S.stage===3?["Bring her the core",0]:S.stage===4?["The grid is back",1]:["Knows the way east",1],
     finn: S.finnDone?["Favour spent",1]:["One favour: blade or coat",0],
     june: S.hp<S.maxhp?["Restores your health",0]:S.tonic?["You carry her tonic",1]:["A tonic for the road",0]
   };
@@ -941,11 +960,11 @@ function townHtml(){
    encounter, or an arena. They never choose a layer themselves. */
 var TILES=[
   {name:"Emberwick",      x:55,  y:248, kind:"town",    label:"Emberwick",    ly:46},
-  {name:"Bell Road",      x:110, y:220, kind:"bellroad", label:"Hounds", ly:44},
-  {name:"The Tinker's Cart", x:165, y:192, kind:"shop", label:"Tinker's cart", ly:-44},
+  {name:"Ash Road",      x:110, y:220, kind:"bellroad", label:"Hounds", ly:44},
+  {name:"The Scrap Cart", x:165, y:192, kind:"shop", label:"Scrap cart", ly:-44},
   {name:"Briar Edge",     x:220, y:220, kind:"event"},
   {name:"The Thicket",    x:275, y:192, kind:"thicket", label:"The Thicket",  ly:-46},
-  {name:"Cave Road",      x:330, y:220, kind:"caveroad", label:"Shades", ly:44},
+  {name:"Cave Road",      x:330, y:220, kind:"caveroad", label:"Gunners", ly:44},
   {name:"Hollow Cave",    x:385, y:192, kind:"cave",    label:"Hollow Cave",  ly:-46}
 ];
 var transitioning=false;
@@ -967,7 +986,7 @@ function moveTile(){
   if(TILES[S.tile+1].kind==="caveroad"&&!S.doubleJump){
     sfx("blocked");
     S.panel='<div class="panel floatpanel"><div class="sub">The high ledge · locked</div><h2>One jump is not enough</h2>'+
-      '<p>The cave road begins on a shelf of rock well above your head. There are old bell-feathers caught in the briars below it — whatever the Thicket is guarding, it is how people used to make this climb.</p>'+
+      '<p>The cave road begins on a shelf of rock well above your head. There are snapped jump-rig straps caught in the briars below it — whatever the Thicket is guarding, it is how people used to make this climb.</p>'+
       '<div class="gain"><span>Needs: Double Jump</span><span>Clear the Thicket</span></div>'+
       '<div class="row"><span class="sp"></span><button class="btn primary" data-act="closepanel">Back to the road</button></div></div>';
     render(); return;
@@ -978,7 +997,7 @@ function moveTile(){
 function triggerTile(){
   var t=TILES[S.tile];
   var fights={
-    bellroad:["Ambush","Bell Road","Scouts are never alone"],
+    bellroad:["Ambush","Ash Road","Scouts are never alone"],
     thicket:["Encounter","The Thicket","The lookout was not alone"],
     caveroad:["Ambush","Cave Road","Something tall, under the cliff"],
     cave:["Encounter","Hollow Cave","Something tall is standing in the dark"]
@@ -989,7 +1008,7 @@ function triggerTile(){
       S.mode="arena"; S.arena=t.kind; S.loc=arenaDef(t.kind).loc; S.place=null; S.fight=null;
     });
   }else if(t.kind==="shop"&&!S.shopDone){
-    transition("The road","The tinker's cart","",function(){ choiceWalk("shop"); });
+    transition("The road","The scrap cart","",function(){ choiceWalk("shop"); });
   }else if(t.kind==="event"&&!S.eventDone){
     transition("The road","Briar Edge","",function(){ choiceWalk("encounter"); });
   }else render();
@@ -999,16 +1018,16 @@ function backToRoad(){ S.event=null; S.panel=null; S.place=null; enterChunk(S.ch
 /* shop + the seeded random encounter, both as narrative cards */
 function encounterDef(){
   if(S.encounter==="waystone") return {
-    title:"The old waystone",
-    text:"A bell is carved into the stone, worn smooth where travellers touch it for luck. Someone has left lantern oil in the niche below — an offering, or a hint.",
+    title:"The dead relay",
+    text:"A relay box from before the collapse, cables cut and housing pried open. Someone stashed lantern oil inside — a cache, or a warning.",
     choices:[
       {label:"Trim Mara's lantern",small:"Lantern flash recharges faster",
        fn:function(){S.oil=true;},msg:"Lantern trimmed — the flash comes back sooner"},
-      {label:"Rest against the stone",small:"Recover 3 health",
+      {label:"Rest against the housing",small:"Recover 3 health",
        fn:function(){S.hp=clamp(S.hp+3,0,S.maxhp);},msg:"A quiet minute. You feel steadier"}
     ]};
   if(S.encounter==="spring") return {
-    title:"The chapel spring",
+    title:"The clean spring",
     text:"Cold water comes up between two flat stones, clear enough to count the pebbles. June's handwriting is on a scrap tied to the branch: “Drink. Then keep going.”",
     choices:[
       {label:"Drink deep",small:"Restore your health",
@@ -1029,8 +1048,8 @@ function encounterDef(){
 function eventHtml(){
   if(S.event==="shop"){
     return '<div class="panel floatpanel"><div class="sub">Narrative · shop</div>'+
-      '<h2>The tinker\'s cart</h2>'+
-      '<p>“East, is it? Everyone\'s east this week.” She looks at your blade, then at your purse. “Coin first, courage after. You have <b>◉ '+S.coins+'</b>.”</p>'+
+      '<h2>The scrap cart</h2>'+
+      '<p>“East, is it? Everyone\'s east this week.” She looks at your guns, then at your purse. “Coin first, courage after. You have <b>◉ '+S.coins+'</b>.”</p>'+
       '<div class="shoprow"><div class="body"><b>Road tonic</b><span>Drink it mid-fight for +7 health. You carry ×'+S.tonic+'.</span></div>'+
       '<button class="btn" data-act="buy" data-v="tonic" '+(S.coins<3?"disabled":"")+'>Buy · ◉ 3</button></div>'+
       '<div class="shoprow"><div class="body"><b>Padded lining</b><span>Stitched into your coat on the spot. +2 max health.</span></div>'+
@@ -1066,7 +1085,7 @@ function cyclePin(x,y){
   return next;
 }
 function chunkKindLabel(c){
-  return {cache:"loot",shrine:"a shrine",ambush:"an ambush den",hazard:"a hazard field",
+  return {cache:"loot",shrine:"a field station",ambush:"an ambush den",hazard:"a hazard field",
     waytown:"a town",vista:"a quiet hollow",shop:"a cart",event:"something odd"}[c.kind]||c.name.toLowerCase();
 }
 function mapHtml(aid){
@@ -1084,7 +1103,7 @@ function mapHtml(aid){
      (S.mode==="walk"&&S.walk==="town"?"#ff8a2a":"#4a5a74")+'" stroke-width="'+(S.mode==="walk"&&S.walk==="town"?3.4:1.6)+'"/>';
   g+=emblemAt("town",37,ty+28,36);
   g+='<text x="37" y="'+(ty+62)+'" text-anchor="middle" font-family="Alegreya Sans SC, sans-serif" font-weight="800" font-size="9" fill="#f2f0eb">EMBERWICK</text>';
-  if(S.loop) g+='<text x="37" y="'+(ty+14)+'" text-anchor="middle" font-size="10" font-weight="800" fill="#ffc08a">'+S.loop+' loop bell'+(S.loop===1?"":"s")+'</text>';
+  if(S.loop) g+='<text x="37" y="'+(ty+14)+'" text-anchor="middle" font-size="10" font-weight="800" fill="#ffc08a">'+S.loop+' loop light'+(S.loop===1?"":"s")+'</text>';
   if(S.mode==="walk"&&S.walk==="town") g+='<circle cx="37" cy="'+(ty+28)+'" r="17" fill="none" stroke="#ff8a2a" stroke-width="3" class="nextglow"/>';
   g+='<path d="M68 '+(ty+CH/2)+' h8" stroke="#ffc08a" stroke-width="4"/>';
   for(var x=0;x<8;x++) for(var y=0;y<3;y++){
@@ -1184,7 +1203,7 @@ function arenaHtml(){
     '<span>'+(S.finnChoice==="blade"?"Finn’s edge · harder, quicker guns":S.finnChoice==="coat"?"Finn’s rivets · damage reduced":"3 weapons, swap any time")+'</span>'+
     (S.lantern?"<span>Lantern flash</span>":"")+(S.doubleJump?"<span>⇈ Double Jump</span>":"")+'</div>'+
     '<div class="ctrls"><span>Never stand still</span><span>Dash → Jump · low, long dash-jump</span><span>Blue orbs: dodge, dash through, or swat</span>'+
-    '<span>Swap: shield / rifle / twin</span><span>Rifle: hold Steady</span><span>Orange shield: flank or leap</span></div>'+
+    '<span>Swap: shield / rifle / twin</span><span>Rifle: tap Steady on</span><span>Orange shield: flank or leap</span></div>'+
     '<div class="row"><span style="color:#7e8aa0;font-size:12.5px">The crosshair is where the shot goes. It can miss.</span><span class="sp"></span>'+
     '<button class="btn primary" data-act="startfight">Fight</button></div></div>';
 }
@@ -1258,16 +1277,16 @@ function talk(id){
   }
   if(id==="mara"){
     if(S.stage===0) d={who:id,lines:[
-      "Clapper's gone. East, through the Thicket, into the cave.",
+      "Core's gone. Ripped out clean. East, through the Thicket, into the cave.",
       "Take my lantern. Finn and June first, if you're smart."],
-      gain:["Quest: the bell that went quiet","Mara's lantern — flash in combat"],
+      gain:["Quest: three nights dark","Mara's lantern — flash in combat"],
       onEnd:function(){ S.lantern=true; S.stage=1; }};
     else if(S.stage===3) d={who:id,lines:[
-      "That's her voice. Stand back."],
-      gain:["The bell rings again"],
+      "That's it. Stand back — first start is loud."],
+      gain:["The grid is back"],
       onEnd:function(){ S.stage=4; showComplete(); }};
     else if(S.stage===4) d={who:id,lines:[
-      "Listen to that. You did that."]};
+      "Hear that hum? You did that."]};
     else d={who:id,lines:[ S.stage===1
       ? "Thicket first."
       : "Flash the lantern when it crowds you."]};
@@ -1294,8 +1313,8 @@ function talk(id){
 }
 function showComplete(){
   S.panel='<div class="panel floatpanel"><div class="sub">Demo complete · seed WILD-'+S.seed+'</div>'+
-    '<h2>Emberwick rings again</h2>'+
-    '<p>One loop, start to finish, and the game carried you through it: narrative cards gave you the quest, the lantern, the shop and your gear; the road took you tile by tile past four red marks; and every mark dropped you into the place itself, first person — scouts on the open road, hounds between the trunks, shades under the cliff, and a crowded boss in the cave.</p>'+
+    '<h2>Emberwick lights up</h2>'+
+    '<p>One loop, start to finish, and the game carried you through it: narrative cards gave you the quest, the lantern, the shop and your gear; the road took you tile by tile past four red marks; and every mark dropped you into the place itself, first person — scouts on the open road, hounds between the trunks, gunners under the cliff, and a crowded boss in the cave.</p>'+
     '<p>Same seed, same run, on phone, controller or headset. The narrative never needed a 3D street — tap Enter VR up top and the same story floats in front of you in the headset.</p>'+
     '<div class="row"><button class="btn" data-act="closepanel">Stay in Emberwick</button><span class="sp"></span>'+
     '<button class="btn primary" data-act="reroll">New seed, new run</button></div></div>';
@@ -1333,8 +1352,8 @@ function wildsMap(){
   var rows=[1,bridgeRow,1,1,1,1,
     r()<.35?targetRow:clamp(targetRow+(r()<.5?-1:1),0,2),targetRow];
   var main=["bellroad","shop","event","thicket","caveroad","cave"];
-  var names={bellroad:"Bell Road",shop:"Tinker's Cart",event:"Briar Edge",thicket:"The Thicket",
-    caveroad:"Cave Road",cave:"Hollow Cave",cache:"Loot Cache",shrine:"Bell Shrine",
+  var names={bellroad:"Ash Road",shop:"Scrap Cart",event:"Briar Edge",thicket:"The Thicket",
+    caveroad:"Cave Road",cave:"Hollow Cave",cache:"Loot Cache",shrine:"Field Station",
     ambush:"Ambush Den",hazard:"Hazard Field",vista:"Quiet Hollow"};
   var cells={}, MAINCOLS=[0,1,3,4,6,7], kinds={};
   /* guaranteed chunks first, so every seed has the whole vocabulary */
@@ -1359,7 +1378,7 @@ function wildsMap(){
       loc:kind==="cave"?"rocky":x<=2?"road":x<=5?"thicket":"rocky",
       weather:["clear","low mist","thin rain","amber haze"][Math.floor(r()*4)],
       time:["dawn","day","dusk","night"][clamp(Math.floor(x/1.6+r()*.8),0,3)],
-      landmark:["bell spire","dead bell-tree","stone arch","keeper statue","crystal tooth"][Math.floor(r()*5)]};
+      landmark:["signal spire","dead ironwood","stone arch","scrap monument","crystal tooth"][Math.floor(r()*5)]};
   }
   /* a later town on the safe road, grown by the seed: same roles,
      never the same town. Emberwick stays fixed; this one re-peoples. */
@@ -1371,9 +1390,9 @@ function wildsMap(){
   var way={name:townName,x:wx,y:wy,keeper:pick(),shop:pick(),healer:pick(),
     hue:Math.floor(r()*4)};
   cells[wx+","+wy]=Object.assign(cells[wx+","+wy],{kind:"waytown",name:townName,main:false,loc:"waytown",landmark:"the well"});
-  PEOPLE.waykeeper={name:way.keeper,role:townName+" keeper",color:"#ffc08a",blurb:""};
+  PEOPLE.waykeeper={name:way.keeper,role:townName+" boss",color:"#ffc08a",blurb:""};
   PEOPLE.wayshop={name:way.shop,role:"Shopkeeper",color:"#e8834e",blurb:""};
-  PEOPLE.wayhealer={name:way.healer,role:"Healer",color:"#7fb8ff",blurb:""};
+  PEOPLE.wayhealer={name:way.healer,role:"Medic",color:"#7fb8ff",blurb:""};
   CHUNK_CACHE={seed:S.seed,loop:S.loop,rows:rows,cells:cells,waytown:way,
     bridgeRow:bridgeRow,riskRow:1,brokenRow:brokenRow};
   return CHUNK_CACHE;
@@ -1556,15 +1575,15 @@ function buildTownUpgrades(){
   var stone=mat(0x8a7a62,1), dark=mat(0x4a3b2a,1), gold=mat(0xd9a441,.32,.85),
       wood=mat(0x6e4a24,.95), blue=mat(0x2456a8,.9), orange=mat(0xff7a1a,.9);
   var add=function(o){ G.scene.add(o); G.walkObjs.push(o); return o; };
-  /* loop bells on a beam across the plaza road */
+  /* loop lights on a beam across the plaza road */
   var beam=new THREE.Group(); beam.position.set(0,0,1.5);
   [-3.3,3.3].forEach(function(x){ beam.add(mesh(new THREE.BoxGeometry(.22,3.8,.22),dark,x,1.9,0)); });
   beam.add(mesh(new THREE.BoxGeometry(7.2,.24,.24),dark,0,3.85,0));
   for(var i=0;i<Math.min(L,12);i++){
     var bx=L===1?0:-2.7+5.4*(i/(Math.min(L,12)-1||1));
-    var pts=[]; [[.04,0],[.2,-.08],[.26,-.3],[.38,-.52],[.42,-.64],[.3,-.7]].forEach(function(q){
-      pts.push(new THREE.Vector2(q[0],q[1])); });
-    var bell=mesh(new THREE.LatheGeometry(pts,14),gold,bx,3.72,0); beam.add(bell);
+    beam.add(mesh(new THREE.BoxGeometry(.34,.24,.2),dark,bx,3.62,0));
+    var lamp=new THREE.Mesh(new THREE.PlaneGeometry(.26,.16),new THREE.MeshBasicMaterial({color:0xffc08a}));
+    lamp.position.set(bx,3.62,.11); beam.add(lamp);
   }
   add(beam);
   if(L>=1){ /* stone east gate */
@@ -1695,7 +1714,7 @@ function buildWalkObjects(){
         G.scene.add(lid); G.walkObjs.push(lid);
       }
       if(c.kind==="shrine"){
-        var st=mesh(new THREE.CylinderGeometry(.4,.7,2.4,6),mat(0x7d857e,1),0,1.2,-2);
+        var st=mesh(new THREE.BoxGeometry(1.2,2.2,.7),mat(0x39424f,.5,.6),0,1.1,-2);
         G.scene.add(st); G.walkObjs.push(st);
         var orb=new THREE.Mesh(new THREE.SphereGeometry(.28,14,10),new THREE.MeshBasicMaterial({color:0x7fb8ff}));
         orb.position.set(0,2.8,-2); G.scene.add(orb); G.walkObjs.push(orb);
@@ -1793,7 +1812,7 @@ function choiceWalk(kind){
   P.x=0; P.z=10; P.y=0; P.vy=0; P.vx=0; P.vz=0; P.yaw=0; P.pitch=0;
   if(kind==="shop"){
     var shopSet=function(){
-      return {title:"The tinker's cart · ◉ "+S.coins,sub:"Walk through to buy. Leave when done.",options:[
+      return {title:"The scrap cart · ◉ "+S.coins,sub:"Walk through to buy. Leave when done.",options:[
         {label:"Tonic",sub:"◉ 3 · +7 health",x:-5.5,z:-3,color:0x4da3ff,disabled:S.coins<3,fn:function(){
           if(S.coins>=3){ S.coins-=3; S.tonic++; sfx("tonic"); } setGates(shopSet()); }},
         {label:"Lining",sub:S.lining?"fitted":"◉ 5 · +2 max",x:0,z:-4.5,color:0xff8a2a,disabled:S.lining||S.coins<5,fn:function(){
@@ -1822,7 +1841,7 @@ function addGateObjects(){
 function buildLandmark(c){
   var g=new THREE.Group(); g.position.set(-10,0,-9);
   var stone=mat(0x7d857e,1), gold=mat(0xd9a441,.32,.85);
-  if(c.landmark==="bell spire"){
+  if(c.landmark==="signal spire"){
     g.add(mesh(new THREE.CylinderGeometry(.5,1.1,11,7),stone,0,5.5,0));
     g.add(mesh(new THREE.ConeGeometry(1.1,1.8,7),gold,0,11.8,0));
     var b=new THREE.Mesh(new THREE.SphereGeometry(.45,14,10),new THREE.MeshBasicMaterial({color:0xffc08a}));
@@ -1835,7 +1854,7 @@ function buildLandmark(c){
       new THREE.MeshStandardMaterial({color:0x4da3ff,roughness:.25,flatShading:true,emissive:0x0e2a4a}),0,4.5,0);
     cr.rotation.z=.14; g.add(cr);
     var pt=new THREE.PointLight(0x4da3ff,16,16,1.8); pt.position.y=4; g.add(pt);
-  }else if(c.landmark==="keeper statue"){
+  }else if(c.landmark==="scrap monument"){
     g.add(mesh(new THREE.BoxGeometry(2.2,1,2.2),stone,0,.5,0));
     g.add(mesh(new THREE.CylinderGeometry(.6,1.0,4.6,10),stone,0,3.3,0));
     g.add(mesh(new THREE.SphereGeometry(.55,14,10),stone,0,6.1,0));
@@ -2009,9 +2028,9 @@ function walkPoints(){
     });
   }
   if(!c||chunkDone(c)||c.kind==="vista") return [];
-  var verb={bellroad:"Fight the scouts",shop:"The tinker's cart",event:"Something here",
-    thicket:"Enter the Thicket",caveroad:"Fight the shades",cave:"Enter Hollow Cave",
-    cache:"Open the loot",shrine:"Rest at the shrine",ambush:"Clear the den",
+  var verb={bellroad:"Fight the scouts",shop:"The scrap cart",event:"Something here",
+    thicket:"Enter the Thicket",caveroad:"Fight the gunners",cave:"Enter Hollow Cave",
+    cache:"Open the loot",shrine:"Patch up at the station",ambush:"Clear the den",
     hazard:"Grab the hazard loot"}[c.kind]||c.name;
   return [{id:"content",x:0,z:-2,r:3.2,label:verb,sub:c.name,fn:function(){ chunkContent(c); }}];
 }
@@ -2032,7 +2051,7 @@ function chunkContent(c){
     toast("Hazard loot · ◉ +8 · tonic +1"); buildWalkObjects(); render();
   }else if(c.kind==="shrine"){
     S.chunkDone[key]=true; S.hp=S.maxhp; sfx("ability");
-    toast("Bell shrine · whole again"); buildWalkObjects(); render();
+    toast("Field station · patched up"); buildWalkObjects(); render();
   }else if(c.kind==="ambush"){
     transition("Ambush","Wild den","",function(){
       S.mode="arena"; S.arena="wilds"; S.loc=c.loc; S.place=null; S.fight=null;
@@ -2226,15 +2245,15 @@ var P={x:0,z:12,y:0,vy:0,vx:0,vz:0,jumps:0,yaw:0,pitch:0,bob:0,moving:0,dash:0,d
 var IN={joyX:0,joyY:0,keys:{},firing:false,padX:0,padY:0,xrX:0,xrY:0,guard:false};
 
 /* Three ways to fight, and each one asks something different of your hands.
-   Bulwark & Bellgun: swat the orbs back, then shoot. Choir Rifle: one
-   piercing bell-note, but it sways until your other hand steadies it.
-   Twin Chimes: no defence at all, just speed. Swap mid-fight, always. */
+   Bulwark & Slugger: swat the orbs back, then shoot. Railspike Rifle: one
+   piercing rail spike, but it sways until your other hand steadies it.
+   Twin Repeaters: no defence at all, just speed. Swap mid-fight, always. */
 var WEAPONS=[
-  {id:"shield",name:"Bulwark & Bellgun",short:"Shield",rate:.23,dmg:2,spread:.006,guard:"Swat",
+  {id:"shield",name:"Bulwark & Slugger",short:"Shield",rate:.23,dmg:2,spread:.006,guard:"Swat",
    hint:"Swat orbs back · hold to block"},
-  {id:"rifle",name:"Choir Rifle",short:"Rifle",rate:.82,dmg:7,spread:.055,guard:"Steady",
-   hint:"Hold Steady · pierces a line"},
-  {id:"twin",name:"Twin Chimes",short:"Twin",rate:.105,dmg:1,spread:.02,guard:"",
+  {id:"rifle",name:"Railspike Rifle",short:"Rifle",rate:.82,dmg:7,spread:.055,guard:"Steady",
+   hint:"Steady · pierces a line"},
+  {id:"twin",name:"Twin Repeaters",short:"Twin",rate:.105,dmg:1,spread:.02,guard:"",
    hint:"Fastest feet · no guard"}
 ];
 function weaponDef(){ return WEAPONS[clamp(S.weapon|0,0,2)]; }
@@ -2308,7 +2327,7 @@ function perfectDodge(){
   sfx("slowmo");
   if(navigator.vibrate) try{ navigator.vibrate(22); }catch(_){}
 }
-/* Weak points: the glowing bell-core on every back. Side hits pay half
+/* Weak points: the glowing power core on every back. Side hits pay half
    again, back hits pay double, and shooting while actually moving —
    strafing hard, airborne, dash-jumping — pays on top. Standing still
    and shooting the front is the worst damage in the game, on purpose. */
@@ -2356,8 +2375,8 @@ function arenaDef(key){
       waves:W.tutorial,label:"Training",hint:"One thing at a time",
       text:"Move, dash-jump, swat, steady the rifle, and take the Second Step. Nothing here can hurt you.",
       chips:["Every verb, by doing it","Skippable"]},
-    bellroad:{name:"Bell Road",loc:"road",bounds:15,sub:"Ambush · 3 waves",
-      waves:W.bellroad,label:"Bell Road",hint:"Hounds move you, shades fill the air",
+    bellroad:{name:"Ash Road",loc:"road",bounds:15,sub:"Ambush · 3 waves",
+      waves:W.bellroad,label:"Ash Road",hint:"Hounds move you, gunners fill the air",
       text:total("bellroad")+" in three waves. Fans have a lane missing — take it.",
       chips:[total("bellroad")+" enemies · 3 waves","Fans of blue orbs","Clearing a wave: +2 health"]},
     thicket:{name:"The Thicket",loc:"thicket",bounds:15,sub:"Wave arena · the shield",
@@ -2366,7 +2385,7 @@ function arenaDef(key){
       chips:[total("thicket")+" in the den · 4 waves","Briar Guards · shielded fronts","Bullet fans between the trunks"]},
     caveroad:{name:"Cave Road",loc:"rocky",bounds:14,sub:"Bullet hell under the cliff",
       waves:W.caveroad,label:"Cave Road",hint:"Blue glow means a fan is coming — move",
-      text:total("caveroad")+" in three waves, mostly shades. Swat it back or steady the rifle.",
+      text:total("caveroad")+" in three waves, mostly gunners. Swat it back or steady the rifle.",
       chips:[total("caveroad")+" enemies · 3 waves","Dense orb patterns","Rocks for cover"]},
     cave:{name:"Hollow Cave",loc:"cave",bounds:11.5,sub:"Boss · loop "+(S.loop+1)+" pattern",
       waves:W.cave,label:"Hollow Cave",hint:bossPatternDef().name+" · "+bossPatternDef().hint,
@@ -2629,7 +2648,7 @@ function fire(){
   if(w.id==="rifle"){
     if(steadied) spread=0;
     else{
-      /* a long bell in one hand: it wanders, worse while you run */
+      /* a long rifle in one hand: it wanders, worse while you run */
       var sway=Math.sin(f.t*2.9)*.034, swayY=Math.cos(f.t*2.3)*.026;
       d=spreadDir(d,0,f.r);
       var ux=-d.z, uz=d.x, ul=Math.hypot(ux,uz)||1;
@@ -2651,7 +2670,7 @@ function fire(){
   for(var i=0;i<hits.length;i++){
     var res=damageEnemy(hits[i].e,dmg,o);
     if(res!=="shielded") any=true;
-    if(res==="shielded") break;          /* a shield stops even the Choir Rifle */
+    if(res==="shielded") break;          /* a shield stops even the Railspike Rifle */
     if(!f.live) break;
   }
   if(any&&steadied&&f.tutorial) tutorialEvent("steadyhit");
@@ -2746,7 +2765,7 @@ function checkWave(){
   if(document.pointerLockElement) document.exitPointerLock();
   if(S.arena==="bellroad"){
     S.coins+=3;
-    S.panel='<div class="panel floatpanel"><div class="sub">Narrative · Bell Road</div><h2>Scouts, not strays</h2>'+
+    S.panel='<div class="panel floatpanel"><div class="sub">Narrative · Ash Road</div><h2>Scouts, not strays</h2>'+
       '<p>Cave dust on their paws. Something east is posting lookouts.</p>'+
       '<div class="gain"><span>'+styleLine+'</span><span>◉ +3</span><span>The road is watched</span></div>'+
       '<div class="row"><span class="sp"></span><button class="btn primary" data-act="onward">Back to the road →</button></div></div>';
@@ -2762,7 +2781,7 @@ function checkWave(){
     if(whet&&S.finnChoice!=="coat")S.blade=Math.max(S.blade,2); else S.tonic++;
     S.doubleJump=true; sfx("ability");
     S.panel='<div class="panel floatpanel"><div class="sub">New ability · the Thicket</div><h2>The Second Step</h2>'+
-      '<p>In the den: '+S.loot+', and a bell-feather charm.</p>'+
+      '<p>In the den: '+S.loot+', and a salvaged jump rig.</p>'+
       '<p><b>Double Jump.</b> Jump again in mid-air. Over shields, up the ledge, across the broken bridge.</p>'+
       '<div class="gain"><span>'+styleLine+'</span><span>⇈ Double Jump earned</span><span>Broken bridge + ledge open</span><span>'+((whet&&S.finnChoice!=="coat")?"Blade honed":"Tonic +1")+'</span></div>'+
       '<div class="row"><span class="sp"></span>'+
@@ -2786,8 +2805,8 @@ function checkWave(){
   }else{
     S.stage=3;
     S.panel='<div class="panel floatpanel"><div class="sub">Narrative · Hollow Cave</div><h2>The Warden goes quiet</h2>'+
-      '<p>Under it: the clapper. Emberwick will build with this.</p>'+
-      '<div class="gain"><span>'+styleLine+'</span><span>The bell clapper</span><span>Next: '+
+      '<p>Under it: the ignition core, still warm. Emberwick will build with this.</p>'+
+      '<div class="gain"><span>'+styleLine+'</span><span>The ignition core</span><span>Next: '+
       TOWN_UPGRADES[Math.min(S.loop,TOWN_UPGRADES.length-1)]+'</span></div>'+
       '<div class="row"><span class="sp"></span><button class="btn primary" data-act="carryhome">Carry it home</button></div></div>';
   }
@@ -2940,7 +2959,7 @@ function shadePattern(e){
 }
 function wardenPattern(e){
   /* The boss at the destination changes how it fights every loop:
-     Ring & Spiral, Crossfire Choir, Crystal Walls, Hunter's Bell,
+     Ring & Spiral, Crossfire Grid, Crystal Walls, Hunter's Mark,
      then round again meaner. Every shape leaves one honest way out. */
   var n=diffDef().bullets, enraged=e.hp<e.max*.45, kind=e.pattern%3; e.pattern++;
   var style=((S.loop%4)+4)%4, i, j;
@@ -2969,7 +2988,7 @@ function wardenPattern(e){
     if(kind===0) ring(Math.round((enraged?18:15)*n),6.0,toPlayer+(S.fight.r()-.5)*1.4,.42);
     else if(kind===1) spiral(1);
     else fan(Math.max(5,Math.round(7*n)),.17,8.2);
-  }else if(style===1){                   /* Crossfire Choir */
+  }else if(style===1){                   /* Crossfire Grid */
     if(kind===0){
       /* four arms through where you stand, at two speeds */
       for(i=0;i<4;i++) [5.6,8.0].forEach(function(speed){
@@ -2999,7 +3018,7 @@ function wardenPattern(e){
       if(kind===2) fan(3,.3,8.8);
       sfx("ring");
     }
-  }else{                                 /* Hunter's Bell */
+  }else{                                 /* Hunter's Mark */
     if(kind===0){
       e.burst=Math.round((enraged?13:9)*n); e.burstT=0;   /* lead shots: change direction */
     }else if(kind===1){
@@ -3045,7 +3064,7 @@ function reflectBullet(pr){
    you are on or whether you carry a shield. Enemies never look down.
    You can jump it. */
 function hazardName(){
-  return {bellroad:"bellstones",thicket:"briar snares",caveroad:"rockfall rings",
+  return {bellroad:"blast charges",thicket:"briar snares",caveroad:"rockfall rings",
     cave:"crystal bursts",endless:"briar snares"}[S.arena]||"hazards";
 }
 function buildHazards(){
@@ -3359,10 +3378,10 @@ var TUTORIAL=[
   {t:"Move — fast",d:"Left stick, WASD, or the controller stick. Everything is quicker now, you included. Standing still is how you die."},
   {t:"Aim and fire",d:"Drag the view until the crosshair turns gold, then hold Fire. Orange means rusher."},
   {t:"Dash-jump",d:"Dash, then Jump while the dash is still in your legs. Low, long, committed — across, not up. A plain jump is snappier now too."},
-  {t:"Swat it back",d:"Bulwark & Bellgun. When the blue orb gets close, tap Swat (LT / C / right mouse — in VR, swing your shield hand). Sent back, it hurts them."},
+  {t:"Swat it back",d:"Bulwark & Slugger. When the blue orb gets close, tap Swat (LT / C / right mouse — in VR, swing your shield hand). Sent back, it hurts them."},
   {t:"Lantern flash",d:"Tap Lantern. It stuns everything close and eats every orb in the air. Your panic button."},
   {t:"Double Jump",d:"Jump, then jump again in mid-air. That second step is the ability the Thicket is hiding — and the only way over a shield."},
-  {t:"Two hands on the rifle",d:"Choir Rifle equipped. It sways in one hand: hold Steady (LT / C — in VR, bring your other hand up to the barrel), then fire. It pierces a whole line."},
+  {t:"Two hands on the rifle",d:"Railspike Rifle equipped. It sways in one hand: tap Steady on (touch; hold LT / C on a controller or keys — in VR, bring your other hand up to the barrel), then fire. It pierces a whole line."},
   {t:"Beat the shield",d:"Orange shield, front is a wall. Dash-jump around the Guard, or Double Jump and shoot over it. Swap weapons any time with the Swap button, R, or RB."}
 ];
 function startTutorial(){
@@ -3522,9 +3541,12 @@ function updateArenaHud(force){
   if(gb){
     gb.style.visibility=wd.guard?"":"hidden";
     gb.classList.toggle("held",!!IN.guard||isSteadied());
+    gb.classList.toggle("on",wd.id==="rifle"&&isSteadied());
+    if(wd.id==="rifle") gb.setAttribute("aria-pressed",String(isSteadied()));
+    else gb.removeAttribute("aria-pressed");
     var gl=$("guardLabel"), gs=$("guardSub");
     if(gl&&gl.textContent!==wd.guard) gl.textContent=wd.guard;
-    var gsub=wd.id==="rifle"?"other hand":"hold · block";
+    var gsub=wd.id==="rifle"?(isSteadied()?"ON · tap off":"tap · steady"):"hold · block";
     if(gs&&gs.textContent!==gsub) gs.textContent=gsub;
   }
   var ss=$("swapSub");
@@ -3658,8 +3680,8 @@ function settingsHtml(){
     '<h3>Sound</h3>'+
     setRow("volume","Volume","Shots, hits, abilities and the low ambience.",slider("volume",0,1,.05,pct))+
     setRow("muted","Mute","Silence everything.",sel("muted",[["false","Sound on"],["true","Muted"]]))+
-    setRow("ambience","Ambience","Wind, birds in town, drips in the cave.",sel("ambience",[["true","On"],["false","Off"]]))+
-    setRow("music","Music","Procedural bells and strings. Calm in town, driving in a fight.",sel("music",[["true","On"],["false","Off"]]))+
+    setRow("ambience","Ambience","Wind, distant metal, drips in the cave.",sel("ambience",[["true","On"],["false","Off"]]))+
+    setRow("music","Music","Industrial synth and drums. Sparse out there, hard in a fight.",sel("music",[["true","On"],["false","Off"]]))+
     '<h3>VR comfort</h3>'+
     setRow("snap","Snap turn","Right-stick flick in a headset.",sel("snap",[[15,"15°"],[30,"30°"],[45,"45°"],[0,"Off"]]))+
     setRow("vignette","Movement vignette","Narrows the edges while you walk in VR. No head-bob or shake there, ever.",
@@ -3687,10 +3709,10 @@ function playHtml(){
     '<button class="btn" data-act="newrun">New run<small>New seed, back to Emberwick</small></button>'+
     '</div>'+
     '<h3>The kit</h3>'+
-    '<p><b>Bulwark &amp; Bellgun</b> — tap Swat to send blue orbs back for 5, hold to block. <b>Choir Rifle</b> — piercing, but it sways until you hold Steady with the other hand. <b>Twin Chimes</b> — no guard, fastest feet and fire. Swap any time: Swap button, R / 1-2-3, RB, or the left stick click in VR.</p>'+
+    '<p><b>Bulwark &amp; Slugger</b> — tap Swat to send blue orbs back for 5, hold to block. <b>Railspike Rifle</b> — piercing, but it sways until Steady is on — a tap on touch, held on controller and keys, your other hand in VR. <b>Twin Repeaters</b> — no guard, fastest feet and fire. Swap any time: Swap button, R / 1-2-3, RB, or the left stick click in VR.</p>'+
     '<p><b>Dash</b> is quick and briefly invulnerable; <b>Dash, then Jump</b> is the dash-jump, low and long with its own arc. <b>Lantern flash</b> eats every orb in the air'+
     (S.doubleJump?', <b>Double Jump</b> clears shields':'')+
-    '. Hounds lunge through where you were, shades throw fans and bursts, and the Warden changes pattern every loop. Death ends the run and rerolls the map. In VR your real body is the hitbox — step and duck.</p>'+
+    '. Hounds lunge through where you were, gunners throw fans and bursts, and the Warden changes pattern every loop. Death ends the run and rerolls the map. In VR your real body is the hitbox — step and duck.</p>'+
     '<p>Console: RT fire · LT swat/steady · RB swap · LB or B dash · A jump · X lantern · Y tonic. Keys: C or right mouse swat/steady · Shift dash · Space jump · Q lantern.</p>';
 }
 function saveHtml(){
@@ -3812,7 +3834,7 @@ function applySavedState(saved){
   S.event=pick(saved.event,["shop","encounter","event"],null);
   S.place=(typeof saved.place==="string"&&!/[<>]/.test(saved.place))?saved.place.slice(0,80):null;
   S.panel=null;   /* panels are HTML the game builds; a save code never supplies markup */
-  S.loot=pick(S.loot,["a smith's whetstone","a chapel tonic"],fresh.loot);
+  S.loot=pick(S.loot,["a smith's whetstone","a field tonic"],fresh.loot);
   S.pendingCrossing=null;
   if(plain(saved.pendingCrossing)&&isFinite(saved.pendingCrossing.x)&&isFinite(saved.pendingCrossing.y))
     S.pendingCrossing={x:clamp(Math.round(saved.pendingCrossing.x),0,7),
@@ -3990,7 +4012,7 @@ document.addEventListener("click",function(ev){
     });
   }
   else if(a==="carryhome"){
-    transition("The bell rings","Loop "+(S.loop+2),"The wilds grow back different, and meaner",function(){
+    transition("The grid restarts","Loop "+(S.loop+2),"The wilds grow back different, and meaner",function(){
       S.panel=null; S.fight=null; S.arena=null;
       S.loop++; S.cleared={}; S.chunkDone={}; S.seenChunks={}; S.trail=[]; S.roamDone={};
       S.pins={}; S.rumors={}; S.lastRumor=""; S.rapidsCleared=false; S.pendingCrossing=null;
@@ -4063,9 +4085,18 @@ function bindArenaControls(){
   });
   var gd=$("abGuard");
   if(gd){
-    gd.addEventListener("pointerdown",function(ev){ ev.preventDefault(); beginGuard(); updateArenaHud(); });
+    /* On screen, Steady is a toggle: one right thumb cannot hold Steady
+       and Fire at once. Tap on, tap off. Swat keeps tap/hold, and the
+       controller trigger, keys and VR hands still hold, unchanged. */
+    gd.addEventListener("pointerdown",function(ev){
+      ev.preventDefault();
+      if(weaponDef().id==="rifle") IN.guard=!IN.guard; else beginGuard();
+      updateArenaHud();
+    });
     ["pointerup","pointercancel","pointerleave"].forEach(function(n){
-      gd.addEventListener(n,function(){ endGuard(); updateArenaHud(); });
+      gd.addEventListener(n,function(){
+        if(weaponDef().id!=="rifle"){ endGuard(); updateArenaHud(); }
+      });
     });
   }
   var sw=$("abSwap");
@@ -4168,11 +4199,28 @@ function safeGamepads(){
   try{ return navigator.getGamepads()||[]; }
   catch(e){ PAD_BLOCKED=true; return []; }
 }
+/* Who is playing right now. A controller only takes the screen when it
+   is actually used — a button, a trigger, a stick pushed well past
+   drift — never just for being connected. The next touch hands the
+   screen back. VR never comes through here. */
+var INPUT_MODE="touch";
+function setInputMode(m){
+  if(INPUT_MODE===m) return;
+  INPUT_MODE=m;
+  document.body.classList.toggle("padmode",m==="pad");
+  if(m==="pad"){ IN.joyX=0; IN.joyY=0; }
+}
 function pollPad(dt){
   var pads=safeGamepads(), g=null, i;
   for(i=0;i<pads.length;i++) if(pads[i]&&pads[i].connected){ g=pads[i]; break; }
   if(!g){ IN.padX=0; IN.padY=0; return; }
   SEEN.controller=true; SEEN.padId=g.id||"";
+  var padActive=false;
+  for(i=0;i<(g.buttons||[]).length&&!padActive;i++)
+    if(g.buttons[i]&&(g.buttons[i].pressed||g.buttons[i].value>.25)) padActive=true;
+  for(i=0;i<(g.axes||[]).length&&!padActive;i++)
+    if(Math.abs(g.axes[i]||0)>.3) padActive=true;
+  if(padActive) setInputMode("pad");
   var dz=function(v){ var a=Math.abs(v||0); return a<.14?0:Math.sign(v)*Math.min(1,(a-.14)/.86); };
   IN.padX=dz(g.axes[0]); IN.padY=dz(g.axes[1]);
   var live=S.mode==="arena"&&S.fight&&S.fight.live;
@@ -4238,7 +4286,8 @@ document.addEventListener("touchmove",function(ev){
 },{passive:false});
 document.addEventListener("gesturestart",function(ev){ ev.preventDefault(); });
 document.addEventListener("pointerdown",function(ev){
-  if(ev.pointerType==="touch"||ev.pointerType==="pen") SEEN.touch=true; else SEEN.mouse=true;
+  if(ev.pointerType==="touch"||ev.pointerType==="pen"){ SEEN.touch=true; setInputMode("touch"); }
+  else SEEN.mouse=true;
   ensureAudio();
 });
 window.addEventListener("gamepadconnected",function(e){ SEEN.controller=true; SEEN.padId=e.gamepad.id||""; });
@@ -4249,7 +4298,11 @@ function ensureAudio(){
   try{
     if(!AC){
       AC=new (window.AudioContext||window.webkitAudioContext)();
-      MASTER=AC.createGain(); MASTER.connect(AC.destination);
+      MASTER=AC.createGain();
+      try{ var comp=AC.createDynamicsCompressor();
+        comp.threshold.value=-16; comp.ratio.value=5;
+        MASTER.connect(comp); comp.connect(AC.destination);
+      }catch(e){ MASTER.connect(AC.destination); }
       startAmbience(); startMusic(); applyVolume();
     }
     if(AC.state==="suspended") AC.resume();
@@ -4300,16 +4353,45 @@ function noiseHit(dur,vol,freq,delay){
   src.connect(f); f.connect(g); g.connect(MASTER);
   src.start(t,Math.random()); src.stop(t+dur+.02);
 }
-/* ---------- procedural music: bells that know where you are ----------
-   No files, no loops to license. Town is sparse plucked notes and a
-   distant bell; a fight is a driving pulse that thickens with the
-   combo; the Warden drops it an octave. Mute and volume rule it all. */
+/* ---------- procedural music: industrial, not pretty ----------
+   No files, no loops to license. Out there it is sparse and tense —
+   sub drone, a detuned synth note now and then, distant metal. A
+   fight is distorted bass and hard drums that thicken with the combo,
+   patterns shifting bar to bar so it never sits in one loop. The
+   Warden drops it lower and meaner. Mute and volume rule it all. */
 var MUS={step:0,next:0,timer:null};
 function midi(n){ return 440*Math.pow(2,(n-69)/12); }
-function bellNote(n,vol,delay,long){
-  tone(midi(n),midi(n)*.999,long?2.2:1.1,"sine",vol,delay);
-  tone(midi(n)*2.76,midi(n)*2.7,long?1.2:.55,"sine",vol*.35,delay);
-  tone(midi(n)*5.4,midi(n)*5.2,.25,"sine",vol*.12,delay);
+var DIST=null;
+function distCurve(){
+  if(DIST) return DIST;
+  var c=new Float32Array(256);
+  for(var i=0;i<256;i++){ var x=i/128-1; c[i]=Math.tanh(2.6*x); }
+  DIST=c; return c;
+}
+/* one gritty voice: detuned saws through distortion and a closing
+   lowpass. Bass, stabs and drones are all this, at different sizes. */
+function synth(n,vol,delay,dur,cut){
+  try{
+    var t=AC.currentTime+(delay||0);
+    var g=AC.createGain(), f=AC.createBiquadFilter(), w=AC.createWaveShaper();
+    w.curve=distCurve();
+    f.type="lowpass"; f.Q.value=4;
+    f.frequency.setValueAtTime(cut||900,t);
+    f.frequency.exponentialRampToValueAtTime(Math.max(90,(cut||900)*.28),t+dur);
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    w.connect(f); f.connect(g); g.connect(MASTER);
+    [0,7,-6].forEach(function(cents,i){
+      var o=AC.createOscillator();
+      o.type=i===2?"square":"sawtooth";
+      o.frequency.value=midi(n)*(i===2?.5:1); o.detune.value=cents;
+      o.connect(w); o.start(t); o.stop(t+dur+.03);
+    });
+  }catch(e){}
+}
+function kick(vol,delay){
+  tone(150,38,.22,"sine",vol,delay);
+  noiseHit(.03,vol*.35,3200,delay);
 }
 function startMusic(){
   if(MUS.timer) return;
@@ -4317,7 +4399,7 @@ function startMusic(){
   MUS.timer=setInterval(function(){
     if(!AC||AC.state!=="running"||SET.muted) { MUS.next=AC?AC.currentTime+.1:0; return; }
     var fight=S.mode==="arena"&&S.fight&&S.fight.live;
-    var tempo=fight?142:86, spb=60/tempo/2;      /* eighth notes */
+    var tempo=fight?146:78, spb=60/tempo/2;      /* eighth notes */
     while(MUS.next<AC.currentTime+.28){
       var delay=Math.max(0,MUS.next-AC.currentTime);
       if(SET.music) musicStep(MUS.step,delay,fight);
@@ -4328,35 +4410,49 @@ function startMusic(){
 }
 function musicStep(s,delay,fight){
   var bar=Math.floor(s/8), beat=s%8;
-  var roots=[50,46,53,48];                        /* Dm  Bb  F  C */
-  var root=roots[bar%4];
+  /* D minor, mostly home, dropping out from under you — never a hymn
+     progression, and the order shifts so bars do not repeat flat. */
+  var roots=[38,38,34,36,38,33,34,31];
+  var root=roots[bar%8];
   var boss=fight&&S.fight.enemies.some(function(e){ return e.type==="warden"; });
-  if(boss) root-=5;
+  if(boss) root-=2;
   if(fight){
-    var heat=clamp(.45+S.fight.enemies.length*.07+S.fight.combo*.015,.45,1.15);
-    if(S.fight.slow>0) heat*=.35;
-    tone(midi(root-12),midi(root-12),.16,"sawtooth",.055*heat,delay);
-    if(beat===0||beat===4) tone(125,44,.18,"sine",.16*heat,delay);
-    if(beat%2===1) noiseHit(.05,.035*heat,6500,delay);
-    if(beat===2||beat===6) noiseHit(.11,.07*heat,1900,delay);
-    var arp=[0,3,7,12,15,12,7,3];
-    if(beat%1===0) bellNote(root+12+arp[beat],.028*heat,delay,false);
-    if(beat===0&&bar%2===0) bellNote(root+24,.05*heat,delay,true);
-    if(boss&&beat===0) bellNote(root,.09,delay,true);
+    var heat=clamp(.5+S.fight.enemies.length*.07+S.fight.combo*.018,.5,1.2);
+    if(S.fight.slow>0) heat*=.3;
+    /* distorted bass: syncopated, pattern changes with the bar */
+    var bassPats=[[0,-1,0,0,-1,0,3,-1],[0,0,-1,0,6,-1,0,3],
+                  [0,-1,-1,0,-1,10,0,-1],[0,0,0,-1,3,0,-1,6]];
+    var bn=bassPats[bar%4][beat];
+    if(bn>=0) synth(root+bn,.16*heat,delay,.24,640+heat*500);
+    /* hard drums */
+    if(beat===0||beat===4||(bar%4===3&&beat===7)) kick(.3*heat,delay);
+    if(beat===2||beat===6){ noiseHit(.13,.16*heat,1800,delay); tone(190,120,.07,"square",.05*heat,delay); }
+    if(beat%2===1) noiseHit(.035,.05*heat,8200,delay);
+    if(heat>.85&&beat%2===0) noiseHit(.025,.03*heat,9800,delay+60/146/4);
+    /* synth stabs, sparse and off the beat, hotter as the combo climbs */
+    var stabs=[12,-1,-1,15,-1,18,-1,-1,-1,-1,12,-1,20,-1,15,-1,
+               12,-1,18,-1,-1,-1,22,20,-1,15,-1,-1,12,-1,-1,6];
+    var sn=stabs[s%32];
+    if(sn>=0&&(heat>.62||beat===0)) synth(root+24+sn-12,.055*heat,delay,.18,2600);
+    if(bar%8===7&&beat===0) noiseHit(.5,.06*heat,420,delay);   /* metal groan at the turn */
+    if(boss&&beat===0) synth(root-2,.2,delay,.9,380);
   }else{
-    if(beat===0){
-      [0,3,7].forEach(function(n){ tone(midi(root+n),midi(root+n),3.4,"triangle",.022,delay); });
-      tone(midi(root-12),midi(root-12),3.4,"sine",.035,delay);
+    /* sparse and tense: sub drone, rare detuned notes, long silences */
+    if(s%32===0){
+      synth(root,.07,delay,5.2,300);
+      tone(midi(root-12),midi(root-12),5.2,"sine",.05,delay);
     }
-    var mel=[12,null,15,null,19,null,15,17, 12,null,null,10,12,null,null,null,
-             15,null,19,null,22,null,19,15, 17,null,15,null,12,null,null,null];
-    var n2=mel[s%32];
-    if(n2!==null&&n2!==undefined) bellNote(50+n2,.045,delay,false);
-    if(s%64===0) bellNote(S.stage===4?62:50,.07,delay,true);   /* the town bell, or its absence */
+    if(s%32===16) synth(root+7,.035,delay,3.4,420);
+    var sparse=[-1,-1,-1,12,-1,-1,-1,-1,-1,18,-1,-1,-1,-1,15,-1,
+                -1,-1,-1,-1,6,-1,-1,-1,-1,-1,12,-1,-1,-1,-1,-1];
+    var en=sparse[s%32];
+    if(en>=0&&bar%2===0) synth(root+12+en,.04,delay,1.4,1400);
+    if(s%64===40) noiseHit(.7,.025,340,delay);                 /* something far off, metal on metal */
+    if(S.stage===4&&s%32===8) synth(root+12,.045,delay,2.2,900); /* the grid, humming again */
   }
 }
-function guideChime(delay){
-  /* a bell you can steer by: pan is the direction, pitch is the distance */
+function guidePing(delay){
+  /* a radio ping you can steer by: pan is the direction, pitch is the distance */
   if(S.mode!=="walk"||S.dialog) return;
   var tx=null,tz=null;
   if(S.walk==="town"){ var t=S.stage===0?NPCS.mara:{x:5,z:-12.5}; tx=t.x; tz=t.z; }
@@ -4373,19 +4469,19 @@ function guideChime(delay){
   var pan=clamp(Math.sin(ang),-1,1);
   try{
     var t=AC.currentTime+(delay||0), o=AC.createOscillator(), g=AC.createGain();
-    o.type="sine"; o.frequency.value=660+clamp(24-d,0,24)*22;
-    g.gain.setValueAtTime(.05,t); g.gain.exponentialRampToValueAtTime(.0001,t+1.1);
+    o.type="square"; o.frequency.value=880+clamp(24-d,0,24)*30;
+    g.gain.setValueAtTime(.022,t); g.gain.exponentialRampToValueAtTime(.0001,t+.14);
     if(AC.createStereoPanner){ var p=AC.createStereoPanner(); p.pan.value=pan;
       o.connect(g); g.connect(p); p.connect(MASTER); }
     else { o.connect(g); g.connect(MASTER); }
-    o.start(t); o.stop(t+1.15);
+    o.start(t); o.stop(t+.18);
   }catch(e){}
 }
 function ambienceStep(s,delay,fight){
   if(fight) return;
-  if(s%16===0) guideChime(delay);
-  if(S.loc==="town"&&s%37===12){                  /* a bird, now and then */
-    tone(2400,3200,.09,"sine",.025,delay); tone(2800,2100,.11,"sine",.02,delay+.13);
+  if(s%16===0) guidePing(delay);
+  if(S.loc==="town"&&s%37===12){                  /* loose sheet metal, somewhere */
+    noiseHit(.18,.03,900,delay); tone(172,158,.3,"triangle",.02,delay);
   }
   if(S.loc==="cave"&&s%29===7) tone(1500,700,.22,"sine",.035,delay);   /* drip */
   if((S.loc==="thicket"||S.loc==="road")&&s%53===20) noiseHit(.5,.02,600,delay);
@@ -4399,8 +4495,8 @@ function sfx(kind){
   if(kind==="eshot"){ tone(1480,620,.24,"sine",.07); return; }
   if(kind==="telegraph"){ tone(196,196,.12,"triangle",.05); return; }
   if(kind==="lunge"){ noiseHit(.14,.08,700); return; }
-  if(kind==="double"){ tone(392,784,.18,"sine",.09); tone(587,1175,.22,"sine",.06,.05); return; }
-  if(kind==="ability"){ tone(392,392,.14,"triangle",.09); tone(587,587,.16,"triangle",.09,.09); tone(784,784,.26,"triangle",.1,.18); return; }
+  if(kind==="double"){ noiseHit(.14,.1,700); tone(180,420,.16,"sawtooth",.06); return; }
+  if(kind==="ability"){ synth(38,.14,0,.4,900); synth(50,.09,.07,.34,1800); noiseHit(.08,.06,3600,.07); return; }
   if(kind==="blocked"){ tone(147,110,.2,"triangle",.09); return; }
   if(kind==="rifle"){ tone(196,65,.34,"sawtooth",.14); tone(1175,587,.4,"sine",.09); noiseHit(.16,.18,900); return; }
   if(kind==="twin"){ tone(1320,660,.07,"triangle",.06); noiseHit(.05,.07,3200); return; }
@@ -4416,7 +4512,7 @@ function sfx(kind){
   var notes={down:[420,90,.28,"triangle",.14],hurt:[130,70,.2,"square",.14],
     flash:[1560,2340,.3,"sine",.1],dash:[300,680,.16,"sine",.07],
     jump:[260,430,.12,"sine",.05],tonic:[520,780,.2,"sine",.08],
-    horn:[196,294,.35,"triangle",.1],win:[392,587,.45,"triangle",.11]}[kind];
+    horn:[98,73,.5,"sawtooth",.12],win:[73,110,.5,"sawtooth",.1]}[kind];
   if(notes) tone(notes[0],notes[1],notes[2],notes[3],notes[4]);
   if(kind==="dash") noiseHit(.16,.05,900);
   if(kind==="flash") noiseHit(.2,.04,4200);
@@ -4585,14 +4681,20 @@ function bellTower(scene){
   belfry.rotation.y=Math.PI/4; g.add(belfry);
   var arch=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.3),new THREE.MeshBasicMaterial({color:0x140f0a}));
   arch.position.set(0,12.1,1.52); g.add(arch);
-  /* the bell itself, on its beam — still, until you bring the clapper home */
-  var pivot=new THREE.Group(); pivot.position.set(0,13.15,1.66);
-  var pts=[]; [[.06,0],[.3,-.12],[.38,-.45],[.44,-.85],[.62,-1.12],[.66,-1.28],[.5,-1.34]].forEach(function(p){
-    pts.push(new THREE.Vector2(p[0],p[1])); });
-  var bell=mesh(new THREE.LatheGeometry(pts,18),
-    new THREE.MeshStandardMaterial({color:0xd9a441,roughness:.32,metalness:.85}),0,0,0);
-  pivot.add(bell);
-  if(S.stage===4) pivot.add(mesh(new THREE.SphereGeometry(.19,12,10),mat(0x8a6a35,.4,.7),0,-1.42,0));
+  /* the core housing — an empty steel ring and cut cables until the
+     ignition core comes home, then it burns orange and turns */
+  var pivot=new THREE.Group(); pivot.position.set(0,12.35,1.66);
+  var steel=mat(0x39424f,.45,.7);
+  pivot.add(mesh(new THREE.TorusGeometry(.58,.09,8,24),steel,0,0,0));
+  [-.58,.58].forEach(function(x){ pivot.add(mesh(new THREE.BoxGeometry(.14,.5,.14),steel,x,.62,0)); });
+  if(S.stage===4){
+    var core=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),new THREE.MeshBasicMaterial({color:0xff7a1a}));
+    pivot.add(core);
+    var pt=new THREE.PointLight(0xff7a1a,30,20,1.8); pivot.add(pt);
+  }else{
+    var dead=mesh(new THREE.CylinderGeometry(.05,.05,.7,6),steel,.2,-.55,0);
+    dead.rotation.z=.35; pivot.add(dead);
+  }
   g.add(pivot); G.bell=pivot;
   var roof=mesh(new THREE.ConeGeometry(2.9,3.4,4),mat(0x2e4438,.9),0,15.1,0);
   roof.rotation.y=Math.PI/4; g.add(roof);
@@ -4974,7 +5076,7 @@ function buildEnemy(type){
       sh.rotation.z=s*.42; g.add(sh); arms.push(sh);
     });
     g.userData.arms=arms;
-    if(boss){ /* the stolen clapper, hung at its chest */
+    if(boss){ /* the stolen core, cabled into its chest */
       var swing=new THREE.Group(); swing.position.set(0,H*.88,.42);
       swing.add(mesh(new THREE.CylinderGeometry(.022,.022,.62,6),M(0x6b5426,.5,.7),0,-.31,0));
       var clap=mesh(new THREE.SphereGeometry(.26,16,12),
@@ -4987,7 +5089,7 @@ function buildEnemy(type){
     }
     g.userData.hp=hpSprite(H*1.22,boss?1.45:.92); g.add(g.userData.hp);
   }
-  /* the weak point: a glowing bell-core in its back. Circle for it. */
+  /* the weak point: a glowing power core in its back. Circle for it. */
   var core=new THREE.Mesh(new THREE.SphereGeometry(type==="warden"?.24:.17,14,10),
     new THREE.MeshBasicMaterial({color:0xff8a2a}));
   core.position.set(0,type==="hound"||type==="guard"?1.05:1.55,type==="hound"||type==="guard"?-.92:-.5);
@@ -5004,9 +5106,9 @@ function buildWeapon(){
   var iron=mat(0x2c241a,.55,.65), brass=mat(0xd9a441,.3,.85),
       steel=mat(0x8fa3b5,.35,.6), wood=mat(0x4a3120,.85), blue=mat(0x16263f,.6,.3);
   var glow=new THREE.MeshBasicMaterial({color:0xffc08a});
-  function bell(r){
+  function bell(r){   /* muzzle brake */
     var b=new THREE.Group();
-    var cup=mesh(new THREE.CylinderGeometry(r*.45,r,r*1.1,14),brass,0,0,0,false);
+    var cup=mesh(new THREE.CylinderGeometry(r*.62,r*.62,r*1.5,12),iron,0,0,0,false);
     cup.rotation.x=Math.PI/2; b.add(cup);
     var mouth=new THREE.Mesh(new THREE.SphereGeometry(r*.42,10,8),glow);
     mouth.position.z=-r*.5; b.add(mouth);
@@ -5039,12 +5141,12 @@ function buildWeapon(){
     });
     return sh;
   }
-  /* Bulwark & Bellgun */
+  /* Bulwark & Slugger */
   var shieldG=new THREE.Group();
   var sh=shieldMesh(); sh.position.set(-.46,-.34,-.88); sh.rotation.y=.38; shieldG.add(sh);
   var pg=pistol(); pg.position.set(.38,-.4,-.85); pg.rotation.y=-.06; shieldG.add(pg);
   shieldG.userData={shield:sh,gun:pg}; g.add(shieldG);
-  /* Choir Rifle: long, heavy, obviously a two-hand thing */
+  /* Railspike Rifle: long, heavy, obviously a two-hand thing */
   var rifleG=new THREE.Group();
   var rf=new THREE.Group();
   rf.add(mesh(new THREE.BoxGeometry(.07,.1,.72),wood,0,-.02,.08,false));
@@ -5064,7 +5166,7 @@ function buildWeapon(){
   rf.add(fore);
   rf.position.set(.16,-.42,-.72); rf.rotation.y=-.04;
   rifleG.add(rf); rifleG.userData={gun:rf}; g.add(rifleG);
-  /* Twin Chimes */
+  /* Twin Repeaters */
   var twinG=new THREE.Group();
   var tl=pistol(); tl.position.set(-.4,-.42,-.85); tl.rotation.y=.09; twinG.add(tl);
   var tr=pistol(); tr.position.set(.4,-.42,-.85); tr.rotation.y=-.09; twinG.add(tr);
@@ -5980,7 +6082,7 @@ function frame(now){
     }
     G.lantern.intensity=(S.lantern?(S.loc==="cave"?26:8):1.5)
       +Math.sin(clock*9)*1.2+(S.flash||0)*160;
-    if(G.bell) G.bell.rotation.x=S.stage===4&&!reducedMotion()?Math.sin(clock*2.1)*.38:0;
+    if(G.bell) G.bell.rotation.y=S.stage===4&&!reducedMotion()?clock*.8:0;
     if(G.crystalMat) G.crystalMat.emissiveIntensity=.8+Math.sin(clock*1.6)*.25;
     $("damagefx").style.opacity=S.shake>0?clamp(S.shake*1.7,0,.85):(S.hp<=3&&live?.4+Math.sin(clock*4)*.14:0);
     $("flashfx").style.opacity=(S.flash||0)*.55;
@@ -6003,6 +6105,7 @@ window.GameDemo={state:function(){return S},player:P,input:IN,fire:fire,
   startFight:startFight,arenaDef:arenaDef,render:render,scene:function(){return G},
   xr:XR,xrDiagnostics:xrDiagnostics,enterVR:enterVR,showVrDiag:showVrDiag,
   safeGamepads:safeGamepads,padBlocked:function(){return PAD_BLOCKED},pollPad:pollPad,
+  inputMode:function(){return INPUT_MODE},setInputMode:setInputMode,
   xrContent:xrContent,updateXR:updateXR,settings:SET,openSheet:openSheet,
   startTutorial:startTutorial,makeSaveCode:makeSaveCode,loadSaveCode:loadSaveCode,
   doJump:doJump,doDash:doDash,doFlash:doFlash,shieldBlocks:shieldBlocks,perf:PERF,
