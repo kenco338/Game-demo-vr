@@ -165,6 +165,14 @@
   .mapside .where span{color:#93a3bd;font-size:12.5px;line-height:1.35;display:block;margin-top:3px}
   .mapside .btn{width:100%}
   .fightcount{background:#2a1a10;border:1px solid #6e3d16;color:#ffc08a;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;line-height:1.3}
+  .rumorbox{background:#0e2138;border:1px solid #1b4f8a;color:#b9d9ff;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;line-height:1.35}
+  .mapchunk{position:absolute;border:0;background:transparent;border-radius:9px;padding:0;min-height:0;z-index:2;touch-action:manipulation}
+  .mapchunk:hover{box-shadow:inset 0 0 0 2px rgba(255,192,138,.85)}
+  .mapchunk:focus-visible{outline:3px solid #ff8a2a;outline-offset:-3px}
+  .seedrow{display:flex;gap:8px;margin-top:8px}
+  .seedrow input{flex:1;min-width:0;min-height:42px;border-radius:11px;border:1px solid #31527e;background:#08080a;color:#f2f0eb;
+    padding:8px 12px;font:800 15px ui-monospace,monospace;letter-spacing:.04em;user-select:text;-webkit-user-select:text}
+  .seedrow .btn{white-space:nowrap}
 
   /* ---------- first-person arena controls ---------- */
   #arenaUI{position:absolute;inset:0;z-index:10;pointer-events:none;touch-action:none}
@@ -604,6 +612,17 @@ function runTarget(){ var m=wildsMap(); return {x:7,y:m.rows[7],name:"Hollow Cav
 var TOWN_CHANGES=["New banners over the plaza","June planted a herb garden","Finn raised a market stall",
   "Lanterns all down the road","A statue of the first keeper","The forge got a second chimney",
   "Festival lights in the bell tower","A new house by the gate"];
+/* Major work, one finished piece per completed loop — all of it standing
+   in Emberwick when you walk home, plus one plaza bell per loop. */
+var TOWN_UPGRADES=["Stone east gate","Plaza fountain","Market awnings","Forge chimney",
+  "Watchtower","Lantern arch","New gate house","Golden bell crown"];
+var BOSS_PATTERNS=[
+  {name:"Ring & Spiral",hint:"Rings with one gap, twin spirals, fans"},
+  {name:"Crossfire Choir",hint:"Crosses, aimed bursts, turning gaps"},
+  {name:"Crystal Walls",hint:"Bullet walls with one lane, counter-spirals"},
+  {name:"Hunter's Bell",hint:"Lead shots, closing rings, fan bursts"}];
+function bossPatternDef(){ return BOSS_PATTERNS[((S.loop%4)+4)%4]; }
+function mapSeedCode(){ return "WILD-"+S.seed+"-L"+(S.loop+1); }
 var PEOPLE={
   mara:{name:"Mara",role:"Bell-keeper",color:"#ff8a2a",
     blurb:"Keeps Emberwick's bell — the one that stopped ringing three nights ago."},
@@ -625,6 +644,9 @@ function emblem(id,size){
   else if(id==="cart") inner='<path d="M5 12l3-7h16l3 7z" fill="#c97b4a"/><rect x="6" y="12" width="20" height="8" rx="1.5" fill="#6b5844"/><circle cx="10" cy="25" r="4" fill="#3a2a1a"/><circle cx="23" cy="25" r="4" fill="#3a2a1a"/><circle cx="10" cy="25" r="1.5" fill="#c99a63"/><circle cx="23" cy="25" r="1.5" fill="#c99a63"/>';
   else if(id==="spark") inner='<path d="M16 3l3 9 9 4-9 4-3 9-3-9-9-4 9-4z" fill="#ff8a2a"/>';
   else if(id==="cave") inner='<path d="M4 28L8 10l8-6 9 7 3 17h-7c0-6-2-9-5-9s-5 3-5 9z" fill="#a9c2d8"/>';
+  else if(id==="loot") inner='<rect x="4" y="12" width="24" height="15" rx="2.5" fill="#6b4a2c"/><path d="M4 13c1-6 6-9 12-9s11 3 12 9z" fill="#8a6238"/><rect x="14" y="4" width="4" height="23" fill="#d9a441"/><rect x="12.5" y="14" width="7" height="7" rx="1.5" fill="#ffc08a"/>';
+  else if(id==="shrine") inner='<path d="M16 3l5 7-2 4h-6l-2-4z" fill="#7fb8ff"/><path d="M11 15h10l2 13H9z" fill="#7d857e"/><rect x="6" y="27" width="20" height="3" rx="1.5" fill="#aebbd2"/>';
+  else if(id==="hazard") inner='<path d="M16 3L29 27H3z" fill="#b84a24"/><path d="M16 8l9 16H7z" fill="#2a140c"/><path d="M16 12l3 7h-2l3 5-7-8h2.5z" fill="#ffc08a"/>';
   return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 32 32" aria-hidden="true">'+inner+'</svg>';
 }
 
@@ -695,7 +717,7 @@ function newRun(seed){
   S={
     seed:seed, mode:"narrative", loc:"town", vr:false, intro:true, tile:0, moving:false,
     stage:0, /* 0 meet Mara · 1 thicket · 2 cave · 3 ring the bell · 4 done */
-    hp:16, maxhp:16, weapon:0, endlessBest:0, chunkX:0, chunkY:1, chunkDone:{}, seenChunks:{}, wayQuest:0, densCleared:0, trail:[], roamDone:{}, highDone:{}, shortcuts:{}, loop:0, townChanges:0, outing:false, blade:1, armor:0, lantern:false, tonic:0, coins:6, oil:false, lining:false,
+    hp:16, maxhp:16, weapon:0, endlessBest:0, chunkX:0, chunkY:1, chunkDone:{}, seenChunks:{}, pins:{}, rumors:{}, lastRumor:"", rapidsCleared:false, pendingCrossing:null, deaths:0, wayQuest:0, densCleared:0, trail:[], roamDone:{}, highDone:{}, shortcuts:{}, loop:0, townChanges:0, outing:false, blade:1, armor:0, lantern:false, tonic:0, coins:6, oil:false, lining:false,
     finnDone:false, finnChoice:"", doubleJump:false, tutorialDone:false, juneMet:false, cleared:{}, dialog:null, panel:null, event:null, place:null, shopDone:false, eventDone:false, toast:"",
     weather:WEATHER[Math.floor(r()*WEATHER.length)],
     scouts:3,                             /* legacy seed fields, kept for old saves */
@@ -718,7 +740,7 @@ var PLACES={
 function objective(){
   return [
     ["The bell that went quiet","Talk to Mara, the bell-keeper"],
-    ["Reach the target, far east","Gear up, cross the river at its one bridge, find your route"],
+    ["Reach the target, far east","Rapids: short and risky · bridge: long and safe"],
     ["Face the Hollow Warden","Follow the cave road — the cave is narrow, your lantern matters"],
     ["Ring the bell","Bring the clapper home to Mara"],
     ["Emberwick rings again","Demo complete — reroll the seed for a new run"]
@@ -729,7 +751,7 @@ function objective(){
 function renderHud(){
   var o=objective();
   $("hud").innerHTML=
-    '<div class="seed"><small>Run seed</small>WILD-'+S.seed+'</div>'+
+    '<div class="seed"><small>Map seed</small>'+mapSeedCode()+'</div>'+
     '<div class="objective"><b>'+o[0]+'</b><span>'+o[1]+'</span></div>'+
     '<div class="vitals">'+
       '<span class="chip hp" id="hpchip">♥ '+S.hp+'/'+S.maxhp+'</span>'+
@@ -776,8 +798,8 @@ function introHtml(){
   return '<div class="panel floatpanel"><div class="sub">Narrative · Emberwick</div>'+
     '<h2>Three nights without a bell</h2>'+
     '<p>The bell stopped mid-ring. Mara is waiting under the tower.</p>'+
-    '<div class="ctrls"><span>Fast bullet-hell fights · keep moving</span><span>Dash, then Jump = dash-jump</span><span>Shield swat · two-hand rifle · twin chimes</span><span>Enter VR, up top</span></div>'+
-    '<div class="row"><span style="color:#7e8aa0;font-size:12.5px">Seed WILD-'+S.seed+' · '+S.weather+'</span><span class="sp"></span>'+
+    '<div class="ctrls"><span>Fast bullet-hell fights · keep moving</span><span>Dash, then Jump = dash-jump</span><span>Rapids short + risky · bridge long + safe</span><span>Death rerolls the map</span><span>Enter VR, up top</span></div>'+
+    '<div class="row"><span style="color:#7e8aa0;font-size:12.5px">Map '+mapSeedCode()+' · '+S.weather+'</span><span class="sp"></span>'+
     '<button class="btn" data-act="tutorial">Training</button>'+
     '<button class="btn" data-act="endless">Endless</button>'+
     '<button class="btn primary" data-act="begin">Walk in</button></div></div>';
@@ -925,32 +947,58 @@ function diamond(x,y,rx,ry){
 function emblemAt(id,x,y,size){
   return emblem(id,size).replace("<svg ",'<svg x="'+(x-size/2)+'" y="'+(y-size/2)+'" ');
 }
+/* Pins are the player's own marks: tap any chunk to cycle
+   go here -> danger -> loot -> none. They ride in the save code. */
+function pinDef(pin){
+  return {go:{mark:"★",label:"go here",color:"#ffc08a",bg:"#7a3c08"},
+          danger:{mark:"!",label:"danger",color:"#fff0e6",bg:"#b84a24"},
+          loot:{mark:"◉",label:"loot",color:"#d9ecff",bg:"#1b4f8a"}}[pin]||null;
+}
+function cyclePin(x,y){
+  var key=x+","+y, order=[null,"go","danger","loot"];
+  var next=order[(order.indexOf(S.pins[key]||null)+1)%order.length];
+  if(next) S.pins[key]=next; else delete S.pins[key];
+  sfx(next?"ability":"blocked"); render();
+  return next;
+}
+function chunkKindLabel(c){
+  return {cache:"loot",shrine:"a shrine",ambush:"an ambush den",hazard:"a hazard field",
+    waytown:"a town",vista:"a quiet hollow",shop:"a cart",event:"something odd"}[c.kind]||c.name.toLowerCase();
+}
 function mapHtml(aid){
   /* The map is the chunk grid itself: town fixed in the west, the
-     seeded wilds east, you in the chunk you are standing in. */
-  var m=wildsMap(), g="";
+     seeded wilds east, you in the chunk you are standing in. Fog is
+     honest — seen chunks are named, rumors only hint, pins are yours. */
+  var m=wildsMap(), g="", pinButtons="";
   var CW=50, CH=78, OX=66, OY=26;
-  var biome={road:"#223128",thicket:"#182b1e",rocky:"#2c343a"};
+  var biome={road:"#223128",thicket:"#182b1e",rocky:"#2c343a",waytown:"#26301f"};
   var icon={bellroad:"hound",shop:"cart",event:"spark",thicket:"hound",caveroad:"shade",cave:"warden",
-    cache:"spark",shrine:"spark",ambush:"hound",vista:"thicket",waytown:"town"};
+    cache:"loot",shrine:"shrine",ambush:"hound",hazard:"hazard",vista:"thicket",waytown:"town"};
   /* Emberwick, always the same, west of the gate */
   var ty=OY+m.rows[0]*CH;
   g+='<rect x="6" y="'+ty+'" width="62" height="'+(CH-6)+'" rx="9" fill="#2a3448" stroke="'+
      (S.mode==="walk"&&S.walk==="town"?"#ff8a2a":"#4a5a74")+'" stroke-width="'+(S.mode==="walk"&&S.walk==="town"?3.4:1.6)+'"/>';
   g+=emblemAt("town",37,ty+28,36);
-  g+='<text x="37" y="'+(ty+62)+'" text-anchor="middle" font-family="Alegreya Sans SC, sans-serif" font-weight="800" font-size="10.5" fill="#f2f0eb">EMBERWICK</text>';
+  g+='<text x="37" y="'+(ty+62)+'" text-anchor="middle" font-family="Alegreya Sans SC, sans-serif" font-weight="800" font-size="9" fill="#f2f0eb">EMBERWICK</text>';
+  if(S.loop) g+='<text x="37" y="'+(ty+14)+'" text-anchor="middle" font-size="10" font-weight="800" fill="#ffc08a">'+S.loop+' loop bell'+(S.loop===1?"":"s")+'</text>';
   if(S.mode==="walk"&&S.walk==="town") g+='<circle cx="37" cy="'+(ty+28)+'" r="17" fill="none" stroke="#ff8a2a" stroke-width="3" class="nextglow"/>';
   g+='<path d="M68 '+(ty+CH/2)+' h8" stroke="#ffc08a" stroke-width="4"/>';
   for(var x=0;x<8;x++) for(var y=0;y<3;y++){
-    var c=m.cells[x+","+y], px=OX+x*CW, py=OY+y*CH;
+    var c=m.cells[x+","+y], px=OX+x*CW, py=OY+y*CH, key=x+","+y;
     var here=S.mode==="walk"&&S.walk==="chunk"&&S.chunkX===x&&S.chunkY===y;
-    var seen=!!S.seenChunks[x+","+y];   /* discovery: the map only knows where you have been */
+    var seen=!!S.seenChunks[key];   /* discovery: the map only knows where you have been */
+    var rumored=!seen&&!!S.rumors[key];
     var done=chunkDone(c);
     g+='<rect x="'+px+'" y="'+py+'" width="'+(CW-6)+'" height="'+(CH-6)+'" rx="9" fill="'+
-       (seen?biome[c.loc]||"#1c2333":"#11151d")+'" stroke="'+(here?"#ff8a2a":c.main?"#8a6a35":"#2a3448")+
-       '" stroke-width="'+(here?3.6:c.main?2:1.2)+'"'+(done&&seen?' opacity=".62"':"")+'/>';
+       (seen?biome[c.loc]||"#1c2333":rumored?"#17263a":"#11151d")+'" stroke="'+(here?"#ff8a2a":rumored?"#31527e":c.main&&seen?"#8a6a35":"#2a3448")+
+       '" stroke-width="'+(here?3.6:rumored||c.main?2:1.2)+'"'+(done&&seen?' opacity=".62"':"")+'/>';
     /* doorways, where the chunks actually connect */
-    if(x<7&&!(x===2&&y!==m.bridgeRow)) g+='<rect x="'+(px+CW-8)+'" y="'+(py+CH/2-7)+'" width="10" height="9" fill="'+(x===5&&!S.doubleJump?"#e86a3d":"#ffc08a")+'"/>';
+    if(x<7){
+      var door="#ffc08a";
+      if(x===2) door=y===m.bridgeRow?"#8fd6b4":y===1?"#e86a3d":S.doubleJump?"#4da3ff":"#55606e";
+      else if(x===5&&!S.doubleJump) door="#e86a3d";
+      g+='<rect x="'+(px+CW-8)+'" y="'+(py+CH/2-7)+'" width="10" height="9" fill="'+door+'"/>';
+    }
     if(y<2) g+='<rect x="'+(px+CW/2-7)+'" y="'+(py+CH-8)+'" width="9" height="10" fill="#ffc08a"/>';
     if(seen){
       g+=emblemAt(icon[c.kind]||"spark",px+CW/2-3,py+27,c.main?34:26);
@@ -963,38 +1011,60 @@ function mapHtml(aid){
         g+='<g transform="translate('+(px+13)+','+(py+13)+')"><circle r="10.5" fill="#b84a24" stroke="#ffc08a" stroke-width="1.8"/>'+
            '<text y="4" text-anchor="middle" font-family="Alegreya Sans, sans-serif" font-weight="800" font-size="10.5" fill="#fff3e0">×'+n+'</text></g>';
       }
+    }else if(rumored){
+      g+=emblemAt(icon[c.kind]||"spark",px+CW/2-3,py+27,25).replace("<svg ",'<svg opacity=".58" ');
+      g+='<text x="'+(px+CW/2-3)+'" y="'+(py+58)+'" text-anchor="middle" font-family="Alegreya Sans SC, sans-serif" font-weight="800" font-size="9" fill="#7fb8ff">'+
+         escHtml(chunkKindLabel(c).replace(/^an? /,"").toUpperCase())+'?</text>';
     }else{
       g+='<text x="'+(px+CW/2-3)+'" y="'+(py+42)+'" text-anchor="middle" font-size="20" font-weight="800" fill="#3d4a61">?</text>';
     }
+    var pin=pinDef(S.pins[key]);
+    if(pin) g+='<g transform="translate('+(px+CW-15)+','+(py+CH-17)+')"><circle r="10" fill="'+pin.bg+'" stroke="'+pin.color+'" stroke-width="2"/>'+
+      '<text y="4.5" text-anchor="middle" font-size="12" font-weight="800" fill="'+pin.color+'">'+pin.mark+'</text></g>';
     if(here){
       g+='<g class="token"><circle cx="'+(px+CW/2-3)+'" cy="'+(py+27)+'" r="19" fill="none" stroke="#ff8a2a" stroke-width="3.4"/>'+
          '<circle cx="'+(px+CW/2-3)+'" cy="'+(py+27)+'" r="7" fill="#ff7a1a" stroke="#23160a" stroke-width="2"/>'+
          '<text x="'+(px+CW/2-3)+'" y="'+(py+4)+'" text-anchor="middle" font-family="Alegreya Sans SC, sans-serif" font-weight="800" font-size="10.5" letter-spacing="1.5" fill="#ffc08a">YOU</text></g>';
     }
+    pinButtons+='<button class="mapchunk" type="button" data-act="mappin" data-v="'+key+'" '+
+      'style="left:'+(px/460*100)+'%;top:'+(py/285*100)+'%;width:'+((CW-6)/460*100)+'%;height:'+((CH-6)/285*100)+'%" '+
+      'aria-label="Pin chunk '+(x+1)+', row '+(y+1)+(pin?" — now "+pin.label:"")+'"></button>';
   }
   if(S.trail&&S.trail.length>1){
     g+='<polyline points="'+S.trail.map(function(t){
       return (OX+t.x*CW+CW/2-3)+","+(OY+t.y*CH+CH/2);
     }).join(" ")+'" fill="none" stroke="#4da3ff" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" opacity=".9"/>';
   }
-  /* the river, its one bridge, and the run target: always known, never close */
+  /* Three ways over the river, and the choice is the route:
+     green bridge long and safe, red rapids short and risky, blue
+     broken bridge once the Second Step can make the gap. */
   g+='<path d="M'+(OX+3*CW-3)+' 20 q7 60 -4 120 q-8 60 4 125" stroke="#2f7fd0" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9"/>';
-  g+='<rect x="'+(OX+3*CW-13)+'" y="'+(OY+m.bridgeRow*CH+CH/2-5)+'" width="20" height="8" rx="2" fill="#a9743c" stroke="#ffc08a" stroke-width="1.4"/>';
+  [0,1,2].forEach(function(row){
+    var cy=OY+row*CH+CH/2, safe=row===m.bridgeRow, rapids=row===1;
+    var col=safe?"#8fd6b4":rapids?"#e86a3d":S.doubleJump?"#4da3ff":"#7e8aa0";
+    g+='<rect x="'+(OX+3*CW-14)+'" y="'+(cy-5)+'" width="22" height="9" rx="2" fill="'+(safe||S.rapidsCleared&&rapids?"#a9743c":"#3a2c20")+'" stroke="'+col+'" stroke-width="2"/>'+
+       '<circle cx="'+(OX+3*CW-3)+'" cy="'+cy+'" r="9" fill="#0c0e13" stroke="'+col+'" stroke-width="2.2"/>'+
+       '<text x="'+(OX+3*CW-3)+'" y="'+(cy+4)+'" text-anchor="middle" font-size="10.5" font-weight="800" fill="'+col+'">'+
+       (safe?"✓":rapids?(S.rapidsCleared?"✓":"!"):"⇈")+'</text>';
+  });
   var tg=runTarget(), txp=OX+tg.x*CW+CW/2-3, typ=OY+tg.y*CH+CH/2-3;
   g+='<g class="nextglow"><circle cx="'+txp+'" cy="'+typ+'" r="17" fill="none" stroke="#ff7a1a" stroke-width="3"/>'+
      '<path d="M'+txp+' '+(typ-24)+' v10 M'+txp+' '+(typ+14)+' v10 M'+(txp-24)+' '+typ+' h10 M'+(txp+14)+' '+typ+' h10" stroke="#ff7a1a" stroke-width="3"/></g>'+
-     '<text x="'+txp+'" y="'+(typ+34)+'" text-anchor="middle" font-family="Alegreya Sans SC, sans-serif" font-weight="800" font-size="9.5" fill="#ffc08a">TARGET</text>';
+     '<text x="'+txp+'" y="'+(typ+34)+'" text-anchor="middle" font-family="Alegreya Sans SC, sans-serif" font-weight="800" font-size="9.5" fill="#ffc08a">BOSS</text>';
   if(!S.doubleJump) g+='<text x="'+(OX+6*CW-6)+'" y="16" text-anchor="middle" font-family="Alegreya Sans SC, sans-serif" font-weight="800" font-size="10" fill="#ffb59a">HIGH LEDGE · DOUBLE JUMP</text>';
   var here2=S.walk==="chunk"?chunkCell(S.chunkX,S.chunkY):null;
+  var currentPin=here2?pinDef(S.pins[S.chunkX+","+S.chunkY]):null;
   return '<div class="mappanel floatpanel">'+
-    '<div class="maphead"><h2>The wilds · seed WILD-'+S.seed+'</h2>'+
-    '<p class="hint">Loop '+(S.loop+1)+' · the target is far east. The river has one bridge; ? is undiscovered.</p></div>'+
+    '<div class="maphead"><h2>The wilds · '+mapSeedCode()+'</h2>'+
+    '<p class="hint">Loop '+(S.loop+1)+' · tap a chunk to pin it: ★ go · ! danger · ◉ loot.</p></div>'+
     '<div class="mapwrap" style="aspect-ratio:460/285"><svg viewBox="0 0 460 285" role="img" aria-label="Chunk map of the seeded wilds, Emberwick in the west.">'+
-      '<rect width="460" height="285" rx="14" fill="#0c0e13"/>'+g+'</svg></div>'+
+      '<rect width="460" height="285" rx="14" fill="#0c0e13"/>'+g+'</svg>'+pinButtons+'</div>'+
     '<div class="mapside"><div class="where"><b>'+(here2?here2.name:"Emberwick")+'</b><span>'+
-      objective()[1]+'<br>'+(S.doubleJump?"⇈ Double Jump · ledge open":"High ledge needs Double Jump")+'</span></div>'+
-    '<div class="fightcount">Find your best route around the river and the ledge. Dens, caches, shrines'+
-      (wildsMap().waytown?" and "+wildsMap().waytown.name:"")+'.</div>'+
+      objective()[1]+'<br>'+(S.doubleJump?"⇈ Double Jump · broken bridge + ledge open":"Broken bridge and ledge need Double Jump")+'</span></div>'+
+    '<div class="fightcount">Red rapids: short, risky fight. Green bridge: long, safe. Boss pattern: '+
+      bossPatternDef().name+'.</div>'+
+    '<div class="rumorbox">'+escHtml(S.lastRumor||"Rumors: talk to people. They hint at nearby chunks.")+'</div>'+
+    (here2?'<button class="btn" data-act="pincurrent">'+(currentPin?"Pin: "+currentPin.mark+" "+currentPin.label+" · change":"Pin this chunk")+'</button>':"")+
     '<button class="btn primary" data-act="closemap">Back to walking</button></div></div>';
 }
 
@@ -1029,6 +1099,28 @@ function dialogHtml(){
     '<button class="btn primary" data-act="next">'+(last?"Done":"Next")+'</button>'+
     '</div></div>';
 }
+/* Rumors are directions, not spoilers: a person hints at one nearby
+   chunk you have not seen, and the map keeps the hint until you go. */
+function rumorFor(sx,sy){
+  var m=wildsMap(), candidates=[];
+  Object.keys(m.cells).forEach(function(key){
+    var c=m.cells[key], d=Math.abs(c.x-sx)+Math.abs(c.y-sy);
+    if(c.main||S.seenChunks[key]||S.rumors[key]||d>4) return;
+    candidates.push({c:c,d:d});
+  });
+  candidates.sort(function(a,b){ return a.d-b.d||a.c.x-b.c.x||a.c.y-b.c.y; });
+  if(!candidates.length) return "";
+  var c=candidates[0].c, dx=c.x-sx, dy=c.y-sy, parts=[];
+  if(dx) parts.push(Math.abs(dx)+" chunk"+(Math.abs(dx)===1?"":"s")+" "+(dx>0?"east":"west"));
+  if(dy) parts.push(Math.abs(dy)+" "+(dy<0?"north":"south"));
+  S.rumors[c.x+","+c.y]=c.kind;
+  S.lastRumor="Rumor: "+chunkKindLabel(c)+(parts.length?", "+parts.join(" and "):", close by")+".";
+  return "Word is there's "+chunkKindLabel(c)+(parts.length?" "+parts.join(" and "):" close by")+". I marked your map.";
+}
+function addRumorLine(d,sx,sy){
+  var r=rumorFor(sx,sy);
+  if(r&&d) d.lines.push(r);
+}
 function talk(id){
   var d=null;
   if(id.indexOf("way")===0){
@@ -1057,6 +1149,7 @@ function talk(id){
         gain:S.hp<S.maxhp?["Health restored"]:[],
         onEnd:function(){ S.hp=S.maxhp; }};
     }
+    addRumorLine(d,way.x,way.y);
     d.i=0; S.dialog=d; render(); return;
   }
   if(id==="mara"){
@@ -1092,6 +1185,7 @@ function talk(id){
       gain:(hurt?["Health restored"]:[]).concat(S.tonic?[]:["June's tonic ×1"]),
       onEnd:function(){ S.hp=S.maxhp; if(!S.tonic)S.tonic=1; S.juneMet=true; }};
   }
+  addRumorLine(d,-1,1);
   d.i=0; S.dialog=d; render();
 }
 function showComplete(){
@@ -1117,49 +1211,67 @@ function tileDone(t){
   return !!S.cleared[t.kind];
 }
 /* ---------- the wilds: seeded chunks, Zelda-style ----------
-   Outside the gate the world is rooms. Six columns, three rows, one
-   winding main path (scouts, cart, briars, Thicket, cave road, cave)
-   and side chunks the seed fills with caches, shrines and ambushes.
-   Doorways on the edges, a transition between chunks, and the map
-   is this exact grid. Town never changes; this always does. */
+   Outside the gate the world is rooms. Eight columns, three rows:
+   a short risky middle, a long safe bridge road, a broken bridge for
+   the Second Step, and shrine, ambush, loot, town and hazard chunks
+   in every seed. Doorways on the edges, and the map is this exact
+   grid. Emberwick stays put; the wilds reroll. */
 var CHUNK_CACHE=null, CHUNKGATES=[];
 function wildsMap(){
   if(CHUNK_CACHE&&CHUNK_CACHE.seed===S.seed&&CHUNK_CACHE.loop===S.loop) return CHUNK_CACHE;
-  var r=mulberry32(S.seed*99991+S.loop*7919+7), rows=[], y=1, i;
-  for(i=0;i<8;i++){ rows.push(y); if(r()<.6) y=clamp(y+(r()<.5?-1:1),0,2); }
-  var bridgeRow=Math.floor(r()*3);   /* the river has exactly one crossing */
+  var r=mulberry32(S.seed*99991+S.loop*7919+7);
+  /* The route choice is built into every map. Middle is the short way:
+     ambush, hazard field, then the rapids fight. The bridge row is the
+     long way round: cart, shrine, loot, a town, no roamers. The third
+     row has a broken bridge the Second Step turns into a shortcut. */
+  var bridgeRow=r()<.5?0:2, brokenRow=bridgeRow===0?2:0;
+  var targetRow=Math.floor(r()*3);
+  var rows=[1,bridgeRow,1,1,1,1,
+    r()<.35?targetRow:clamp(targetRow+(r()<.5?-1:1),0,2),targetRow];
   var main=["bellroad","shop","event","thicket","caveroad","cave"];
   var names={bellroad:"Bell Road",shop:"Tinker's Cart",event:"Briar Edge",thicket:"The Thicket",
-    caveroad:"Cave Road",cave:"Hollow Cave",cache:"Hidden cache",shrine:"Bell shrine",
-    ambush:"Wild den",vista:"Quiet hollow"};
-  var cells={}, MAINCOLS=[0,1,3,4,6,7];
+    caveroad:"Cave Road",cave:"Hollow Cave",cache:"Loot Cache",shrine:"Bell Shrine",
+    ambush:"Ambush Den",hazard:"Hazard Field",vista:"Quiet Hollow"};
+  var cells={}, MAINCOLS=[0,1,3,4,6,7], kinds={};
+  /* guaranteed chunks first, so every seed has the whole vocabulary */
+  kinds["1,1"]="ambush"; kinds["2,1"]="hazard"; kinds["5,1"]="hazard";
+  kinds["2,"+bridgeRow]="shrine"; kinds["3,"+bridgeRow]="cache";
+  kinds["4,"+bridgeRow]="shrine"; kinds["5,"+bridgeRow]="waytown";
+  if(rows[6]!==1) kinds["6,1"]="ambush";
+  var empty=[];
+  for(var ex=0;ex<8;ex++) for(var ey=0;ey<3;ey++){
+    var emi=MAINCOLS.indexOf(ex);
+    if(emi>=0&&ey===rows[ex]) kinds[ex+","+ey]=main[emi];
+    else if(!kinds[ex+","+ey]) empty.push(ex+","+ey);
+  }
+  var pool=["shrine","ambush","ambush","cache","cache","cache","hazard","hazard",
+            "vista","vista","cache","ambush","shrine","hazard","vista","cache"];
+  for(var si=pool.length-1;si>0;si--){ var sj=Math.floor(r()*(si+1)), tmp=pool[si]; pool[si]=pool[sj]; pool[sj]=tmp; }
+  empty.forEach(function(key,i){ kinds[key]=pool[i%pool.length]; });
   for(var x=0;x<8;x++) for(var yy=0;yy<3;yy++){
-    var kind, mi=MAINCOLS.indexOf(x);
-    if(mi>=0&&yy===rows[x]) kind=main[mi];
-    else{
-      var v=r();
-      kind=v<.34?"ambush":v<.58?"cache":v<.78?"shrine":"vista";
-    }
-    cells[x+","+yy]={x:x,y:yy,kind:kind,name:names[kind],main:mi>=0&&yy===rows[x],mainIndex:mi,
+    var mi=MAINCOLS.indexOf(x), kind=kinds[x+","+yy];
+    cells[x+","+yy]={x:x,y:yy,kind:kind,name:names[kind]||kind,main:mi>=0&&yy===rows[x],mainIndex:mi,
+      route:yy===1&&x>=1&&x<=6?"risky":yy===bridgeRow&&x>=1&&x<=6?"safe":"wild",
       loc:kind==="cave"?"rocky":x<=2?"road":x<=5?"thicket":"rocky",
       weather:["clear","low mist","thin rain","amber haze"][Math.floor(r()*4)],
       time:["dawn","day","dusk","night"][clamp(Math.floor(x/1.6+r()*.8),0,3)],
       landmark:["bell spire","dead bell-tree","stone arch","keeper statue","crystal tooth"][Math.floor(r()*5)]};
   }
-  /* a later town, grown by the seed: same roles, never the same town.
-     Emberwick stays fixed; this one moves, renames and re-peoples. */
-  var wx=r()<.5?2:5, wy=[0,1,2].filter(function(v){ return v!==rows[wx]; })[Math.floor(r()*2)];
+  /* a later town on the safe road, grown by the seed: same roles,
+     never the same town. Emberwick stays fixed; this one re-peoples. */
+  var wx=5, wy=bridgeRow;
   var townName=["Briar","Ash","Stone","Moss","Thorn","Hollow","Cinder","Fern"][Math.floor(r()*8)]+
                ["ford","stead","gate","mere","hollow","cross"][Math.floor(r()*6)];
-  var pool=["Sella","Oren","Petra","Hollis","Mira","Tomas","Ilsa","Bram","Noor","Elowen","Cass","Rune"];
-  var pick=function(){ return pool.splice(Math.floor(r()*pool.length),1)[0]; };
+  var pool2=["Sella","Oren","Petra","Hollis","Mira","Tomas","Ilsa","Bram","Noor","Elowen","Cass","Rune"];
+  var pick=function(){ return pool2.splice(Math.floor(r()*pool2.length),1)[0]; };
   var way={name:townName,x:wx,y:wy,keeper:pick(),shop:pick(),healer:pick(),
     hue:Math.floor(r()*4)};
   cells[wx+","+wy]=Object.assign(cells[wx+","+wy],{kind:"waytown",name:townName,main:false,loc:"waytown",landmark:"the well"});
   PEOPLE.waykeeper={name:way.keeper,role:townName+" keeper",color:"#ffc08a",blurb:""};
   PEOPLE.wayshop={name:way.shop,role:"Shopkeeper",color:"#e8834e",blurb:""};
   PEOPLE.wayhealer={name:way.healer,role:"Healer",color:"#7fb8ff",blurb:""};
-  CHUNK_CACHE={seed:S.seed,loop:S.loop,rows:rows,cells:cells,waytown:way,bridgeRow:bridgeRow};
+  CHUNK_CACHE={seed:S.seed,loop:S.loop,rows:rows,cells:cells,waytown:way,
+    bridgeRow:bridgeRow,riskRow:1,brokenRow:brokenRow};
   return CHUNK_CACHE;
 }
 function chunkCell(x,y){ return wildsMap().cells[x+","+y]; }
@@ -1206,13 +1318,31 @@ function chunkGates(){
     }
     var n=chunkCell(S.chunkX+d.dx,S.chunkY+d.dy);
     if(!n) return;
-    var river=((d.id==="east"&&S.chunkX===2)||(d.id==="west"&&S.chunkX===3))&&S.chunkY!==m.bridgeRow;
-    var locked=river||(d.id==="east"&&S.chunkX===5&&!S.doubleJump);
-    gates.push({label:river?"The river":locked?"High ledge":n.name,
-      sub:river?"too fast · find the bridge":locked?"needs Double Jump":(((d.id==="east"&&S.chunkX===2)||(d.id==="west"&&S.chunkX===3))?"the bridge":d.id),x:d.x,z:d.z,rot:d.rot,
-      color:n.main?0xff8a2a:0x4da3ff,disabled:locked,
+    var riverEdge=(d.id==="east"&&S.chunkX===2)||(d.id==="west"&&S.chunkX===3);
+    var crossing=riverEdge?(S.chunkY===m.bridgeRow?"bridge":S.chunkY===1?"rapids":"broken"):null;
+    var ledge=d.id==="east"&&S.chunkX===5&&!S.doubleJump;
+    var locked=ledge||(crossing==="broken"&&!S.doubleJump);
+    gates.push({
+      label:crossing==="bridge"?"Safe bridge"
+        :crossing==="rapids"?(S.rapidsCleared?"Rapids bridge":"Rapids")
+        :crossing==="broken"?"Broken bridge":ledge?"High ledge":n.name,
+      sub:crossing==="bridge"?"long · safe"
+        :crossing==="rapids"?(S.rapidsCleared?"short · cleared":"short · risky fight")
+        :crossing==="broken"?(S.doubleJump?"Second Step shortcut":"needs Double Jump")
+        :ledge?"needs Double Jump":d.id,
+      x:d.x,z:d.z,rot:d.rot,
+      color:crossing==="rapids"?0xe86a3d:crossing==="bridge"?0x8fd6b4:
+        crossing==="broken"?0x4da3ff:n.main?0xff8a2a:0x4da3ff,
+      disabled:locked,
       fn:function(){
         var nx=n.x, ny=n.y, from=d.from;
+        if(crossing==="rapids"&&!S.rapidsCleared){
+          S.pendingCrossing={x:nx,y:ny,from:from};
+          transition("Risky shortcut","The Rapids","Short way. They know it too.",function(){
+            S.mode="arena"; S.arena="rapids"; S.fight=null; S.place=null;
+          });
+          return;
+        }
         transition("The wilds",n.name,"",function(){ enterChunk(nx,ny,from); });
       }});
   });
@@ -1235,7 +1365,7 @@ function enterWalk(area){
 }
 function clearWalkObjects(){
   if(G.walkObjs&&G.scene) G.walkObjs.forEach(function(o){ G.scene.remove(o); });
-  G.walkObjs=[]; G.walkNpcs={}; G.walkScene=null; G.platforms=[]; G.roamers=[]; G.rain=null; G.highChest=null;
+  G.walkObjs=[]; G.walkNpcs={}; G.walkScene=null; G.platforms=[]; G.roamers=[]; G.walkHazards=[]; G.rain=null; G.highChest=null;
 }
 function nameSprite(text,color){
   var c=document.createElement("canvas"); c.width=256; c.height=64;
@@ -1314,6 +1444,113 @@ function beacon(x,z,label,color){
   g.userData.ring=ring;
   return g;
 }
+/* One finished upgrade per completed loop, standing where you can
+   walk past it — plus a plaza bell for every loop, so Emberwick keeps
+   counting even after the last big build. */
+function buildTownUpgrades(){
+  var L=S.loop||0; if(!L) return;
+  var stone=mat(0x8a7a62,1), dark=mat(0x4a3b2a,1), gold=mat(0xd9a441,.32,.85),
+      wood=mat(0x6e4a24,.95), blue=mat(0x2456a8,.9), orange=mat(0xff7a1a,.9);
+  var add=function(o){ G.scene.add(o); G.walkObjs.push(o); return o; };
+  /* loop bells on a beam across the plaza road */
+  var beam=new THREE.Group(); beam.position.set(0,0,1.5);
+  [-3.3,3.3].forEach(function(x){ beam.add(mesh(new THREE.BoxGeometry(.22,3.8,.22),dark,x,1.9,0)); });
+  beam.add(mesh(new THREE.BoxGeometry(7.2,.24,.24),dark,0,3.85,0));
+  for(var i=0;i<Math.min(L,12);i++){
+    var bx=L===1?0:-2.7+5.4*(i/(Math.min(L,12)-1||1));
+    var pts=[]; [[.04,0],[.2,-.08],[.26,-.3],[.38,-.52],[.42,-.64],[.3,-.7]].forEach(function(q){
+      pts.push(new THREE.Vector2(q[0],q[1])); });
+    var bell=mesh(new THREE.LatheGeometry(pts,14),gold,bx,3.72,0); beam.add(bell);
+  }
+  add(beam);
+  if(L>=1){ /* stone east gate */
+    var gate=new THREE.Group(); gate.position.set(5,0,-12.5);
+    [-1.8,1.8].forEach(function(x){
+      gate.add(mesh(new THREE.BoxGeometry(.8,5.2,.8),stone,x,2.6,0));
+      gate.add(mesh(new THREE.ConeGeometry(.72,1.0,4),dark,x,5.7,0));
+    });
+    gate.add(mesh(new THREE.BoxGeometry(4.8,.65,.7),stone,0,5.15,0));
+    var banner=mesh(new THREE.PlaneGeometry(1.0,1.7),
+      new THREE.MeshStandardMaterial({color:0xff7a1a,side:THREE.DoubleSide,roughness:.9}),0,4.0,.42);
+    gate.add(banner); add(gate);
+  }
+  if(L>=2){ /* plaza fountain */
+    var f=new THREE.Group(); f.position.set(0,0,-8);
+    f.add(mesh(new THREE.CylinderGeometry(1.65,1.85,.62,18),stone,0,.31,0));
+    var water=mesh(new THREE.CylinderGeometry(1.42,1.42,.1,18),
+      new THREE.MeshStandardMaterial({color:0x1b6fe0,roughness:.2,emissive:0x0a2c4a,emissiveIntensity:.8}),0,.64,0);
+    f.add(water);
+    f.add(mesh(new THREE.CylinderGeometry(.18,.34,1.7,10),stone,0,1.2,0));
+    f.add(mesh(new THREE.CylinderGeometry(.78,.45,.24,14),stone,0,2.05,0));
+    var orb=new THREE.Mesh(new THREE.SphereGeometry(.24,14,10),new THREE.MeshBasicMaterial({color:0x7fb8ff}));
+    orb.position.y=2.55; f.add(orb); add(f); addObstacle(0,-8,1.75);
+  }
+  if(L>=3) [[-5.5,8.5,orange],[5.5,8.5,blue]].forEach(function(a){ /* market awnings */
+    var st=new THREE.Group(); st.position.set(a[0],0,a[1]); st.rotation.y=a[0]<0?.35:-.35;
+    st.add(mesh(new THREE.BoxGeometry(2.7,1.0,1.3),wood,0,.5,0));
+    var top=mesh(new THREE.BoxGeometry(3.2,.12,2.0),a[2],0,2.45,0); top.rotation.z=.1; st.add(top);
+    [-1.3,1.3].forEach(function(x){ st.add(mesh(new THREE.BoxGeometry(.12,2.45,.12),dark,x,1.22,.75)); });
+    [-.8,0,.8].forEach(function(x,j){
+      st.add(mesh(new THREE.BoxGeometry(.55,.45,.55),j%2?gold:wood,x,1.25,0)); });
+    add(st); addObstacle(a[0],a[1],1.5);
+  });
+  if(L>=4){ /* forge chimney, still warm */
+    var ch=new THREE.Group(); ch.position.set(-8.6,0,-1);
+    ch.add(mesh(new THREE.BoxGeometry(2.4,2.2,2.2),dark,0,1.1,0));
+    ch.add(mesh(new THREE.CylinderGeometry(.42,.62,5.6,10),stone,-.5,4.4,-.3));
+    ch.add(mesh(new THREE.CylinderGeometry(.58,.58,.35,10),dark,-.5,7.3,-.3));
+    var fire=new THREE.Mesh(new THREE.SphereGeometry(.48,12,10),new THREE.MeshBasicMaterial({color:0xff7a1a}));
+    fire.position.set(.55,.75,.95); ch.add(fire);
+    var pt=new THREE.PointLight(0xff7a1a,12,10,1.8); pt.position.set(.55,1.2,1.4); ch.add(pt);
+    add(ch); addObstacle(-8.6,-1,1.6);
+  }
+  if(L>=5){ /* watchtower */
+    var t=new THREE.Group(); t.position.set(12.5,0,-8);
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){
+      var leg=mesh(new THREE.BoxGeometry(.22,6.4,.22),dark,q[0],3.2,q[1]);
+      leg.rotation.z=-q[0]*.07; leg.rotation.x=q[1]*.07; t.add(leg); });
+    t.add(mesh(new THREE.BoxGeometry(3.0,.28,3.0),wood,0,6.5,0));
+    t.add(mesh(new THREE.BoxGeometry(3.0,.75,.14),wood,0,7.0,1.45));
+    var roof=mesh(new THREE.ConeGeometry(2.5,1.6,4),mat(0x2e4438,.9),0,8.7,0);
+    roof.rotation.y=Math.PI/4; t.add(roof);
+    var lamp=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),new THREE.MeshBasicMaterial({color:0xffc08a}));
+    lamp.position.set(0,7.3,1.2); t.add(lamp); add(t); addObstacle(12.5,-8,1.6);
+  }
+  if(L>=6){ /* lantern arch over the home road */
+    var a2=new THREE.Group(); a2.position.set(0,0,7);
+    [-2.8,2.8].forEach(function(x){ a2.add(mesh(new THREE.CylinderGeometry(.09,.13,4.2,8),dark,x,2.1,0)); });
+    var arc=mesh(new THREE.TorusGeometry(2.8,.07,8,28,Math.PI),dark,0,4.2,0); a2.add(arc);
+    for(var j=0;j<7;j++){
+      var ang=j/6*Math.PI;
+      var bulb=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),
+        new THREE.MeshBasicMaterial({color:j%2?0x7fb8ff:0xffc08a}));
+      bulb.position.set(Math.cos(ang)*2.8,4.2+Math.sin(ang)*2.8-.35,0); a2.add(bulb);
+    }
+    add(a2);
+  }
+  if(L>=7){ /* new gate house, windows lit */
+    var h=new THREE.Group(); h.position.set(13,0,3); h.rotation.y=-.75;
+    h.add(mesh(new THREE.BoxGeometry(4.6,3.1,3.9),mat(0x9a8468,.95),0,1.55,0));
+    var rf=prismRoof(5.4,2.0,4.6,0x2e4438); rf.position.y=3.1; h.add(rf);
+    h.add(mesh(new THREE.BoxGeometry(1.0,2.0,.12),dark,0,1.0,1.98));
+    [-1.5,1.5].forEach(function(x){
+      var win=new THREE.Mesh(new THREE.PlaneGeometry(.82,.95),new THREE.MeshBasicMaterial({color:0xffcf7a}));
+      win.position.set(x,1.85,1.99); h.add(win); });
+    add(h); addObstacle(13,3,2.8);
+  }
+  if(L>=8){ /* golden bell crown */
+    var crown=new THREE.Group(); crown.position.set(0,0,-14);
+    var ring=mesh(new THREE.TorusGeometry(2.7,.09,8,36),gold,0,14.2,0);
+    ring.rotation.x=Math.PI/2; crown.add(ring);
+    for(var k=0;k<10;k++){
+      var a3=k/10*Math.PI*2;
+      var b2=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),
+        new THREE.MeshBasicMaterial({color:k%2?0xffc08a:0x7fb8ff}));
+      b2.position.set(Math.sin(a3)*2.7,13.85,Math.cos(a3)*2.7); crown.add(b2);
+    }
+    add(crown);
+  }
+}
 function buildWalkObjects(){
   clearWalkObjects();
   if(!G.scene||S.mode!=="walk") return;
@@ -1345,9 +1582,9 @@ function buildWalkObjects(){
       });
     }
     if(c&&!chunkDone(c)&&c.kind!=="vista"&&c.kind!=="waytown"){
-      var b=beacon(0,-2,c.name,c.main?0xff8a2a:0x4da3ff);
+      var b=beacon(0,-2,c.name,c.kind==="hazard"?0xe86a3d:c.main?0xff8a2a:0x4da3ff);
       G.scene.add(b); G.walkObjs.push(b); G.walkBeacon=b;
-      if(c.kind==="cache"){
+      if(c.kind==="cache"||c.kind==="hazard"){
         var chest=mesh(new THREE.BoxGeometry(1.1,.65,.7),mat(0x6b4a2c,.85),0,.35,-2);
         G.scene.add(chest); G.walkObjs.push(chest);
         var lid=mesh(new THREE.BoxGeometry(1.15,.18,.75),mat(0xd9a441,.35,.8),0,.75,-2);
@@ -1363,6 +1600,7 @@ function buildWalkObjects(){
     }
   }
   if(S.walk==="town"){
+    buildTownUpgrades();
     /* every return, Emberwick has done something with the time */
     var tc=S.townChanges||0;
     if(tc>=1) for(var b=0;b<7;b++){
@@ -1512,19 +1750,45 @@ function buildLandmark(c){
   return g;
 }
 function buildChunkLife(c){
-  if(c.x===2||c.x===3){   /* the river itself: you do not cross this, you go around */
-    var rx=c.x===2?15.8:-15.8, bridge=c.y===wildsMap().bridgeRow;
+  if(c.x===2||c.x===3){   /* the river: safe bridge, rapids, or a broken span */
+    var rx=c.x===2?15.8:-15.8;
+    var crossing=c.y===wildsMap().bridgeRow?"bridge":c.y===1?"rapids":"broken";
     var water=mesh(new THREE.PlaneGeometry(4.6,36),new THREE.MeshStandardMaterial({color:0x14507e,roughness:.25,metalness:.1,emissive:0x0a2c4a,emissiveIntensity:.7}),rx,.06,0);
     water.rotation.x=-Math.PI/2; G.scene.add(water); G.walkObjs.push(water);
     for(var fz=-16;fz<17;fz+=2.2){
       var foam=mesh(new THREE.PlaneGeometry(3.6,.22),new THREE.MeshBasicMaterial({color:0x9fd4ff,transparent:true,opacity:.55}),rx+(fz%4?.4:-.4),.1,fz);
       foam.rotation.x=-Math.PI/2; G.scene.add(foam); G.walkObjs.push(foam);
     }
-    if(bridge) for(var bp=0;bp<7;bp++){
-      var plank=mesh(new THREE.BoxGeometry(.62,.12,2.6),mat(0x6e4a24,.95),rx-2+bp*.68,.28,0);
-      G.scene.add(plank); G.walkObjs.push(plank);
+    if(crossing==="bridge"||(crossing==="rapids"&&S.rapidsCleared)){
+      for(var bp=0;bp<7;bp++){
+        var plank=mesh(new THREE.BoxGeometry(.62,.12,2.6),mat(0x6e4a24,.95),rx-2+bp*.68,.28,0);
+        G.scene.add(plank); G.walkObjs.push(plank);
+      }
+      [-1.35,1.35].forEach(function(z){
+        var rail=mesh(new THREE.BoxGeometry(4.8,.1,.1),mat(0x4a3120,.95),rx,1.05,z);
+        G.scene.add(rail); G.walkObjs.push(rail);
+      });
+    }else if(crossing==="rapids"){
+      [[-1.7,-.8],[0,.7],[1.7,-.5],[-.6,1.4],[.9,-1.5]].forEach(function(q,j){
+        var rock=mesh(new THREE.DodecahedronGeometry(.62+j*.07,0),mat(0x5f666c,1),rx+q[0],.32,q[1]);
+        rock.rotation.set(j,j*1.7,j*.4); G.scene.add(rock); G.walkObjs.push(rock);
+      });
+      [-1.8,1.8].forEach(function(dx,j){
+        var tilted=mesh(new THREE.BoxGeometry(1.7,.12,1.5),mat(0x6e4a24,.95),rx+dx,.42,0);
+        tilted.rotation.z=j?-.28:.28; G.scene.add(tilted); G.walkObjs.push(tilted);
+      });
+    }else{ /* broken: both ends standing, the middle gone */
+      [-2.2,-1.55,1.55,2.2].forEach(function(dx){
+        var stub=mesh(new THREE.BoxGeometry(.62,.12,2.4),mat(0x6e4a24,.95),rx+dx,.34,0);
+        G.scene.add(stub); G.walkObjs.push(stub);
+      });
+      [-1.2,1.2].forEach(function(z){
+        var post=mesh(new THREE.BoxGeometry(.16,1.5,.16),mat(0x4a3120,.95),rx-1.3,.75,z);
+        post.rotation.z=.18; G.scene.add(post); G.walkObjs.push(post);
+      });
+      if(!S.doubleJump) G.obstacles.push({x:rx,z:0,r:2.2});
     }
-    else G.obstacles.push({x:rx,z:-9,r:2.6},{x:rx,z:0,r:2.6},{x:rx,z:9,r:2.6});
+    G.obstacles.push({x:rx,z:-9,r:2.6},{x:rx,z:9,r:2.6});
   }
   /* landmark you can navigate by */
   var lm=buildLandmark(c); G.scene.add(lm); G.walkObjs.push(lm); addObstacle(-10,-9,1.4);
@@ -1541,6 +1805,33 @@ function buildChunkLife(c){
     });
     var pt=new THREE.PointLight(0xffc26e,12,14,1.8); pt.position.set(0,3,-2);
     G.scene.add(pt); G.walkObjs.push(pt);
+  }
+  /* hazard field: timed crystal rings around real loot. Read the
+     telegraph, jump the burst, or take the hit. Dormant once looted. */
+  G.walkHazards=[];
+  if(c.kind==="hazard"){
+    [[0,-2],[-5,3],[5,2],[-4,-8],[5,-9]].forEach(function(q,i){
+      var grp=new THREE.Group(); grp.position.set(q[0],.06,q[1]);
+      var ringMat=new THREE.MeshBasicMaterial({color:0xe86a3d,transparent:true,
+        opacity:chunkDone(c)?.14:.42,depthWrite:false});
+      var ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.06,8,40),ringMat);
+      ring.rotation.x=Math.PI/2; grp.add(ring);
+      var discMat=new THREE.MeshBasicMaterial({color:0xb84a24,transparent:true,
+        opacity:chunkDone(c)?.04:.1,depthWrite:false,side:THREE.DoubleSide});
+      var disc=new THREE.Mesh(new THREE.CircleGeometry(2.2,32),discMat);
+      disc.rotation.x=-Math.PI/2; disc.position.y=.02; grp.add(disc);
+      for(var k=0;k<6;k++){
+        var a=k/6*Math.PI*2;
+        var spike=new THREE.Mesh(new THREE.ConeGeometry(.17,.95,6),
+          new THREE.MeshStandardMaterial({color:0x4da3ff,roughness:.25,flatShading:true,
+            emissive:0x0e2a4a,emissiveIntensity:.9}));
+        spike.position.set(Math.sin(a)*1.75,.42,Math.cos(a)*1.75);
+        spike.rotation.z=-Math.sin(a)*.32; spike.rotation.x=Math.cos(a)*.32;
+        grp.add(spike);
+      }
+      G.scene.add(grp); G.walkObjs.push(grp);
+      if(!chunkDone(c)) G.walkHazards.push({x:q[0],z:q[1],t:i*1.35,last:(i*1.35)%5.6,grp:grp,ring:ringMat,disc:discMat});
+    });
   }
   /* weather and time, per chunk */
   if(G.scene.fog){
@@ -1577,13 +1868,14 @@ function buildChunkLife(c){
       G.scene.add(chest); G.walkObjs.push(chest); G.highChest=chest;
     }
   }
-  /* roamers: fights where you are, if you let them reach you */
+  /* roamers: the safe road stays quiet; the short road does not */
   G.roamers=[];
-  if(c.kind!=="waytown"&&!S.roamDone[c.x+","+c.y]){
-    var types=c.x>=3?["hound","shade"]:["hound"];
+  if(c.kind!=="waytown"&&c.route!=="safe"&&!S.roamDone[c.x+","+c.y]){
+    var types=c.route==="risky"?(c.x>=3?["hound","shade","hound"]:["hound","hound"])
+      :c.x>=3?["hound","shade"]:["hound"];
     types.forEach(function(t,i){
       var mesh2=buildEnemy(t);
-      mesh2.position.set(i?7:-6,0,i?-7:6);
+      mesh2.position.set([[-6,6],[7,-7],[6,7]][i%3][0],0,[[-6,6],[7,-7],[6,7]][i%3][1]);
       G.scene.add(mesh2); G.walkObjs.push(mesh2);
       G.roamers.push({type:t,mesh:mesh2,x:mesh2.position.x,z:mesh2.position.z,
         tx:mesh2.position.x,tz:mesh2.position.z,t:i*2,speed:t==="hound"?2.2:1.6});
@@ -1615,7 +1907,8 @@ function walkPoints(){
   if(!c||chunkDone(c)||c.kind==="vista") return [];
   var verb={bellroad:"Fight the scouts",shop:"The tinker's cart",event:"Something here",
     thicket:"Enter the Thicket",caveroad:"Fight the shades",cave:"Enter Hollow Cave",
-    cache:"Open the cache",shrine:"Rest at the shrine",ambush:"Clear the den"}[c.kind]||c.name;
+    cache:"Open the loot",shrine:"Rest at the shrine",ambush:"Clear the den",
+    hazard:"Grab the hazard loot"}[c.kind]||c.name;
   return [{id:"content",x:0,z:-2,r:3.2,label:verb,sub:c.name,fn:function(){ chunkContent(c); }}];
 }
 function chunkContent(c){
@@ -1630,6 +1923,9 @@ function chunkContent(c){
     var r=mulberry32(S.seed*31+c.x*7+c.y)();
     if(r<.5){ S.coins+=4; toast("Cache · ◉ +4"); } else { S.tonic++; toast("Cache · tonic +1"); }
     sfx("ability"); buildWalkObjects(); render();
+  }else if(c.kind==="hazard"){
+    S.chunkDone[key]=true; S.coins+=8; S.tonic++; sfx("ability");
+    toast("Hazard loot · ◉ +8 · tonic +1"); buildWalkObjects(); render();
   }else if(c.kind==="shrine"){
     S.chunkDone[key]=true; S.hp=S.maxhp; sfx("ability");
     toast("Bell shrine · whole again"); buildWalkObjects(); render();
@@ -1657,7 +1953,7 @@ function walkDash(){
   var dx=fx*m.f+rx*m.s, dz=fz*m.f+rz*m.s;
   if(Math.hypot(dx,dz)<.15){ dx=fx; dz=fz; }
   var L=Math.hypot(dx,dz); P.dashX=dx/L; P.dashZ=dz/L;
-  P.dash=.20; P.dashWindow=.52; P.dashCd=1.0; sfx("dash");
+  P.dash=.20; P.dashWindow=.52; P.dashCd=1.0; P.invuln=Math.max(P.invuln,.34); sfx("dash");
 }
 function walkJump(){
   if(P.dashWindow>0&&(P.jumps===0||P.y<.4)){
@@ -1668,10 +1964,20 @@ function walkJump(){
   if(S.doubleJump&&P.jumps===1){ P.vy=7.8; P.jumps=2; P.dashJumping=false; sfx("double");
     spawnRing(P.x,P.y+.15,P.z,0x4da3ff); }
 }
+function hurtWalk(raw){
+  if(P.invuln>0||transitioning) return;
+  var dmg=Math.max(1,Math.round(raw*diffDef().dmg)-S.armor);
+  S.hp-=dmg; P.invuln=.85; S.shake=reducedMotion()?0:.42*SET.shake;
+  sfx("hurt");
+  if(navigator.vibrate) try{ navigator.vibrate(35); }catch(_){}
+  renderHud();
+  if(S.hp<=0) downed();
+}
 function updateWalk(dt){
   if(S.mode!=="walk"||paused) return;
   if(G.walkScene!==G.scene) buildWalkObjects();
   P.dashCd=Math.max(0,(P.dashCd||0)-dt);
+  P.invuln=Math.max(0,P.invuln-dt);
   P.dashWindow=Math.max(0,P.dashWindow-dt);
   var frozen=!!(S.panel||S.event||S.showMap||transitioning);
   var m=frozen?{f:0,s:0,mag:0}:moveInput();
@@ -1703,6 +2009,19 @@ function updateWalk(dt){
     for(var ri=0;ri<pos.count;ri++){ var yy=pos.getY(ri)-dt*11; pos.setY(ri,yy<0?13:yy); }
     pos.needsUpdate=true;
   }
+  /* hazard rings telegraph, then burst — jumping clears them */
+  if(S.walk==="chunk"&&!frozen) (G.walkHazards||[]).forEach(function(h){
+    h.t+=dt;
+    var ph=h.t%5.6, tele=ph>4.2&&ph<=5.2;
+    h.ring.opacity=tele?.68+Math.sin(clock*18)*.32:.42;
+    h.disc.opacity=tele?.3:.1;
+    h.grp.scale.setScalar(tele?1+Math.sin(clock*18)*.02:1);
+    if((h.last<=5.2&&ph>5.2)||(h.last>ph&&h.last<=5.2)){
+      sfx("hazard"); spawnBurst(h.x,.7,h.z,0x4da3ff); spawnRing(h.x,.35,h.z,0xe86a3d);
+      if(Math.hypot(P.x-h.x,P.z-h.z)<2.2&&P.y<1.1) hurtWalk(2);
+    }
+    h.last=ph;
+  });
   /* roamers wander, then come for you: the fight is where you are */
   if(S.walk==="chunk"&&!frozen) (G.roamers||[]).forEach(function(r){
     var d=Math.hypot(P.x-r.x,P.z-r.z);
@@ -1787,7 +2106,7 @@ function updateWalk(dt){
     var o=objective();
     var cc=S.walk==="chunk"?chunkCell(S.chunkX,S.chunkY):null;
     var txt="<b>"+(S.walk==="town"?"Emberwick":cc?cc.name:"The wilds")+"</b><span>"+
-      (cc?cc.time+" · "+cc.weather+" · "+cc.landmark:o[1])+"</span>";
+      (cc?cc.time+" · "+cc.weather+" · "+cc.landmark+(cc.route==="risky"?" · risky road":cc.route==="safe"?" · safe road":""):o[1])+"</span>";
     if(wt.innerHTML!==txt) wt.innerHTML=txt;
   }
 }
@@ -1945,10 +2264,17 @@ function arenaDef(key){
       waves:W.caveroad,label:"Cave Road",hint:"Blue glow means a fan is coming — move",
       text:total("caveroad")+" in three waves, mostly shades. Swat it back or steady the rifle.",
       chips:[total("caveroad")+" enemies · 3 waves","Dense orb patterns","Rocks for cover"]},
-    cave:{name:"Hollow Cave",loc:"cave",bounds:11.5,sub:"Boss arena · narrow",
-      waves:W.cave,label:"Hollow Cave",hint:"Rings, spirals, a shield, and the Warden",
-      text:"Two waves, then the Warden. Rings have one gap. Spend everything.",
-      chips:["2 waves, then the Warden","Rings + spirals + summons","Tight cave · lantern light"]},
+    cave:{name:"Hollow Cave",loc:"cave",bounds:11.5,sub:"Boss · loop "+(S.loop+1)+" pattern",
+      waves:W.cave,label:"Hollow Cave",hint:bossPatternDef().name+" · "+bossPatternDef().hint,
+      text:"Two waves, then the Warden. This loop it fights as "+bossPatternDef().name+": "+
+        bossPatternDef().hint.toLowerCase()+". Every pattern leaves a way through.",
+      chips:["2 waves, then the Warden",bossPatternDef().name,"Tight cave · lantern light"]},
+    rapids:{name:"The Rapids",loc:S.loc==="waytown"||S.loc==="cave"?"road":S.loc,bounds:14,
+      sub:"Risky shortcut · river fight",
+      waves:[["hound","shade","hound","hound","shade"],["guard","hound","shade","hound","shade","hound"]],
+      label:"The Rapids",hint:"Win and the short crossing is yours",
+      text:"The short way over the river, held by everything that hunts it. Two hard waves. The bridge is still there, if you would rather walk.",
+      chips:["2 hard waves","Short crossing","◉ +4 · bridge after"]},
     endless:{name:"Endless Thicket",loc:"thicket",bounds:15,sub:"Endless waves",
       waves:[["hound","hound","hound","hound"]],label:"Endless",hint:"How long can you keep moving?",
       text:"Wave after wave, harder every time, a Warden every fifth. Full kit. The score is the point.",
@@ -1979,7 +2305,7 @@ function spawnEnemy(type,x,z,passive){
   var e={type:type,x:x,z:z,hp:hp,max:hp,st:st,passive:!!passive,
     speed:st.speed*(passive?0:d.speed)*(0.92+f.r()*.18),wob:f.r()*6.28,stun:0,
     atk:.7+f.r()*1.1,hurt:0,lunge:0,lungeT:0,lungeX:0,lungeZ:0,lungeHit:false,phase:f.r()*6.28,
-    windup:0,cast:0,castCd:2.2+f.r(),pattern:Math.floor(f.r()*3),burst:0,burstT:0,spiral:0,spiralT:0,spiralA:0,
+    windup:0,cast:0,castCd:2.2+f.r(),pattern:Math.floor(f.r()*3),burst:0,burstT:0,spiral:0,spiralT:0,spiralA:0,spiralDir:1,
     add1:false,add2:false,strafe:f.r()<.5?-1:1,
     yaw:Math.atan2(P.x-x,P.z-z)};
   collide(e,.6,f.def.bounds+1.2);
@@ -2333,10 +2659,16 @@ function checkWave(){
     S.doubleJump=true; sfx("ability");
     S.panel='<div class="panel floatpanel"><div class="sub">New ability · the Thicket</div><h2>The Second Step</h2>'+
       '<p>In the den: '+S.loot+', and a bell-feather charm.</p>'+
-      '<p><b>Double Jump.</b> Jump again in mid-air. Over shields, up the ledge.</p>'+
-      '<div class="gain"><span>'+styleLine+'</span><span>⇈ Double Jump earned</span><span>High ledge open</span><span>'+((whet&&S.finnChoice!=="coat")?"Blade honed":"Tonic +1")+'</span></div>'+
+      '<p><b>Double Jump.</b> Jump again in mid-air. Over shields, up the ledge, across the broken bridge.</p>'+
+      '<div class="gain"><span>'+styleLine+'</span><span>⇈ Double Jump earned</span><span>Broken bridge + ledge open</span><span>'+((whet&&S.finnChoice!=="coat")?"Blade honed":"Tonic +1")+'</span></div>'+
       '<div class="row"><span class="sp"></span>'+
       '<button class="btn primary" data-act="onward">Back to the road →</button></div></div>';
+  }else if(S.arena==="rapids"){
+    S.rapidsCleared=true; S.coins+=4;
+    S.panel='<div class="panel floatpanel"><div class="sub">Risky shortcut</div><h2>The rapids are yours</h2>'+
+      '<p>Planks down, water loud, nobody left to hold the short way.</p>'+
+      '<div class="gain"><span>'+styleLine+'</span><span>◉ +4</span><span>Short crossing open</span></div>'+
+      '<div class="row"><span class="sp"></span><button class="btn primary" data-act="onward">Cross the rapids →</button></div></div>';
   }else if(S.arena==="roam"){
     S.roamDone[S.chunkX+","+S.chunkY]=true; S.coins+=3;
     S.panel='<div class="panel floatpanel"><div class="sub">Ambush</div><h2>Quiet again</h2>'+
@@ -2350,8 +2682,9 @@ function checkWave(){
   }else{
     S.stage=3;
     S.panel='<div class="panel floatpanel"><div class="sub">Narrative · Hollow Cave</div><h2>The Warden goes quiet</h2>'+
-      '<p>Under it: the clapper.</p>'+
-      '<div class="gain"><span>'+styleLine+'</span><span>The bell clapper</span></div>'+
+      '<p>Under it: the clapper. Emberwick will build with this.</p>'+
+      '<div class="gain"><span>'+styleLine+'</span><span>The bell clapper</span><span>Next: '+
+      TOWN_UPGRADES[Math.min(S.loop,TOWN_UPGRADES.length-1)]+'</span></div>'+
       '<div class="row"><span class="sp"></span><button class="btn primary" data-act="carryhome">Carry it home</button></div></div>';
   }
   render();
@@ -2385,18 +2718,38 @@ function endEndless(quit){
     '<button class="btn primary" data-act="endless">Again</button></div></div>';
   render();
 }
+/* Death ends the run. No loot waiting where you fell, because that
+   map is gone: the wilds reroll under a new seed. What is yours stays
+   yours — loop, town upgrades, lantern, Second Step, Finn's work. */
+function endRunByDeath(){
+  var keep={loop:S.loop,townChanges:S.townChanges,doubleJump:S.doubleJump,
+    lantern:S.lantern,finnDone:S.finnDone,finnChoice:S.finnChoice,blade:S.blade,
+    armor:S.armor,weapon:S.weapon,endlessBest:S.endlessBest,
+    tutorialDone:S.tutorialDone,deaths:(S.deaths||0)+1,vr:S.vr};
+  var old=S.seed, seed=old;
+  while(seed===old) seed=1000+Math.floor(Math.random()*9000);
+  newRun(seed);
+  Object.keys(keep).forEach(function(k){ S[k]=keep[k]; });
+  S.intro=false; S.stage=S.lantern?1:0; S.hp=S.maxhp;
+  CHUNK_CACHE=null; G.key="";
+  enterWalk("town");
+  S.panel='<div class="panel floatpanel"><div class="sub">Run ended · death '+(S.deaths)+'</div>'+
+    '<h2>The wilds change</h2>'+
+    '<p>June got you home. The map you knew is gone — new river road, new chunks, new boss road.</p>'+
+    '<div class="gain"><span>New map '+mapSeedCode()+'</span><span>Loop '+(S.loop+1)+' kept</span>'+
+    (S.doubleJump?'<span>⇈ Second Step kept</span>':"")+
+    '<span>Town upgrades kept</span><span>Coins, tonics, pins lost</span></div>'+
+    '<div class="row"><span class="sp"></span><button class="btn primary" data-act="closepanel">Back on your feet</button></div></div>';
+}
 function downed(){
   if(S.fight&&S.fight.endless){ S.fight.live=false; IN.firing=false;
     if(document.pointerLockElement) document.exitPointerLock();
     endEndless(false); return; }
-  S.fight.live=false; IN.firing=false;
+  if(S.fight) S.fight.live=false;
+  IN.firing=false;
   if(document.pointerLockElement) document.exitPointerLock();
-  transition("Narrative","Carried home","Emberwick, behind the chapel",function(){
-    clearEnemies();
-    S.hp=Math.ceil(S.maxhp/2); S.fight=null; S.arena=null; enterWalk("town");
-    S.panel='<div class="panel floatpanel"><div class="sub">Narrative · Emberwick</div><h2>June is not impressed</h2>'+
-      '<p>“Before you need it, I said.” Cleared stays cleared.</p>'+
-      '<div class="row"><span class="sp"></span><button class="btn primary" data-act="closepanel">Back on your feet</button></div></div>';
+  transition("Run ended","The wilds change","Death rerolls the map",function(){
+    clearEnemies(); clearHazards(); endRunByDeath();
   });
 }
 function moveInput(){
@@ -2482,27 +2835,85 @@ function shadePattern(e){
   }
 }
 function wardenPattern(e){
+  /* The boss at the destination changes how it fights every loop:
+     Ring & Spiral, Crossfire Choir, Crystal Walls, Hunter's Bell,
+     then round again meaner. Every shape leaves one honest way out. */
   var n=diffDef().bullets, enraged=e.hp<e.max*.45, kind=e.pattern%3; e.pattern++;
-  if(kind===0){
-    /* RING with one real gap, aimed so the gap is a decision, not luck */
-    var count=Math.round((enraged?18:15)*n), gap=Math.atan2(P.x-e.x,P.z-e.z)+(S.fight.r()-.5)*1.4, i;
+  var style=((S.loop%4)+4)%4, i, j;
+  var toPlayer=Math.atan2(P.x-e.x,P.z-e.z);
+  var ring=function(count,speed,gapAt,gapWidth){
     for(i=0;i<count;i++){
       var a=i/count*Math.PI*2;
-      var diff=Math.abs(((a-gap+Math.PI*3)%(Math.PI*2))-Math.PI);
-      if(diff<.42) continue;   /* one wide, honest gap */
-      spawnBullet(e.x,1.35,e.z,Math.sin(a)*6.0,0,Math.cos(a)*6.0,e,false,1);
+      var diff=Math.abs(((a-gapAt+Math.PI*3)%(Math.PI*2))-Math.PI);
+      if(diff<gapWidth) continue;
+      spawnBullet(e.x,1.35,e.z,Math.sin(a)*speed,0,Math.cos(a)*speed,e,false,1);
     }
     sfx("ring");
-  }else if(kind===1){
-    e.spiral=Math.round((enraged?22:16)*n); e.spiralT=0;
-    e.spiralA=Math.atan2(P.x-e.x,P.z-e.z);
-  }else{
-    var c=Math.max(5,Math.round(7*n)), j;
-    for(j=0;j<c;j++){
-      var v=aimAtPlayer(e,(j-(c-1)/2)*.17,8.2,false);
+  };
+  var fan=function(count,spread,speed){
+    for(j=0;j<count;j++){
+      var v=aimAtPlayer(e,(j-(count-1)/2)*spread,speed,false);
       spawnBullet(e.x,1.55,e.z,v.x,v.y,v.z,e,false,1);
     }
     sfx("ring");
+  };
+  var spiral=function(dir){
+    e.spiral=Math.round((enraged?22:16)*n); e.spiralT=0;
+    e.spiralA=toPlayer; e.spiralDir=dir;
+  };
+  if(style===0){                         /* Ring & Spiral */
+    if(kind===0) ring(Math.round((enraged?18:15)*n),6.0,toPlayer+(S.fight.r()-.5)*1.4,.42);
+    else if(kind===1) spiral(1);
+    else fan(Math.max(5,Math.round(7*n)),.17,8.2);
+  }else if(style===1){                   /* Crossfire Choir */
+    if(kind===0){
+      /* four arms through where you stand, at two speeds */
+      for(i=0;i<4;i++) [5.6,8.0].forEach(function(speed){
+        var a=toPlayer+Math.PI/4+i*Math.PI/2;
+        spawnBullet(e.x,1.35,e.z,Math.sin(a)*speed,0,Math.cos(a)*speed,e,false,1);
+      });
+      fan(3,.34,7.2);
+    }else if(kind===1){
+      e.burst=Math.round((enraged?10:7)*n); e.burstT=0;
+      ring(Math.round(12*n),5.2,toPlayer+.8,.5);
+    }else{
+      ring(Math.round((enraged?20:16)*n),6.4,toPlayer+(e.pattern%2?1:-1)*.9,.38);
+      fan(5,.22,8.6);
+    }
+  }else if(style===2){                   /* Crystal Walls */
+    if(kind===1) spiral(-1);
+    else{
+      /* a wall of orbs rolling at you, one lane missing */
+      var count=Math.max(7,Math.round(9*n)), gap=1+Math.floor(S.fight.r()*(count-2));
+      var fx=Math.sin(toPlayer), fz=Math.cos(toPlayer), rx=fz, rz=-fx;
+      var speed=kind===0?5.8:7.0;
+      for(i=0;i<count;i++){
+        if(i===gap) continue;
+        var off=(i-(count-1)/2)*1.35;
+        spawnBullet(e.x+rx*off,1.35,e.z+rz*off,fx*speed,0,fz*speed,e,false,1);
+      }
+      if(kind===2) fan(3,.3,8.8);
+      sfx("ring");
+    }
+  }else{                                 /* Hunter's Bell */
+    if(kind===0){
+      e.burst=Math.round((enraged?13:9)*n); e.burstT=0;   /* lead shots: change direction */
+    }else if(kind===1){
+      /* a ring closing on your spot, gap behind your best escape */
+      var b=playerBody(), count2=Math.round((enraged?16:13)*n);
+      var gap2=P.yaw+Math.PI+(S.fight.r()-.5)*1.2;
+      for(i=0;i<count2;i++){
+        var a2=i/count2*Math.PI*2;
+        var d2=Math.abs(((a2-gap2+Math.PI*3)%(Math.PI*2))-Math.PI);
+        if(d2<.46) continue;
+        spawnBullet(b.x+Math.sin(a2)*7.5,1.3,b.z+Math.cos(a2)*7.5,
+          -Math.sin(a2)*5.6,0,-Math.cos(a2)*5.6,e,false,1);
+      }
+      sfx("ring");
+    }else{
+      fan(Math.max(6,Math.round(8*n)),.15,8.4);
+      e.burst=Math.round(5*n); e.burstT=.35;
+    }
   }
 }
 function reflectBullet(pr){
@@ -2733,7 +3144,7 @@ function updateFight(dt){
       if(e.spiral>0){
         e.spiralT-=edt;
         if(e.spiralT<=0){
-          e.spiralT=.11; e.spiral--; e.spiralA+=.52;
+          e.spiralT=.11; e.spiral--; e.spiralA+=.52*(e.spiralDir||1);
           [0,Math.PI].forEach(function(off){
             var a=e.spiralA+off;
             spawnBullet(e.x,1.35,e.z,Math.sin(a)*6.8,0,Math.cos(a)*6.8,e,false,1);
@@ -2928,6 +3339,7 @@ var arenaBuilt=false;
 function renderArenaUI(){
   var ui=$("arenaUI"), live=S.mode==="arena"&&S.fight&&S.fight.live;
   if(S.mode==="walk"&&!live){
+    if(S.showMap){ if(arenaBuilt){ ui.innerHTML=""; arenaBuilt=false; } return; }
     if(arenaBuilt!=="walk"){
       arenaBuilt="walk";
       ui.innerHTML=
@@ -3096,11 +3508,12 @@ function radarPt(x,z,scale,C){
 /* ---------- menu: play, settings, save code, test screen ---------- */
 function stateChips(){
   var chips=[
-    ["Seed WILD-"+S.seed,0],
+    ["Map "+mapSeedCode(),0],
+    ["Loop "+(S.loop+1)+" · "+bossPatternDef().name,S.loop?1:0],
     ["♥ "+S.hp+"/"+S.maxhp,0],
     [S.finnChoice==="blade"?"Finn's edge":S.finnChoice==="coat"?"Finn's rivets":"Finn's favour unspent",S.finnChoice?1:0],
     [S.lantern?"Lantern flash":"No lantern yet",S.lantern?1:0],
-    [S.doubleJump?"⇈ Double Jump · ledge open":"High ledge locked",S.doubleJump?1:0],
+    [S.doubleJump?"⇈ Broken bridge + ledge open":"Broken bridge locked",S.doubleJump?1:0],
     [weaponDef().name,1],
     [diffDef().label,0]
   ];
@@ -3173,13 +3586,21 @@ function playHtml(){
     '<p><b>Bulwark &amp; Bellgun</b> — tap Swat to send blue orbs back for 5, hold to block. <b>Choir Rifle</b> — piercing, but it sways until you hold Steady with the other hand. <b>Twin Chimes</b> — no guard, fastest feet and fire. Swap any time: Swap button, R / 1-2-3, RB, or the left stick click in VR.</p>'+
     '<p><b>Dash</b> is quick and briefly invulnerable; <b>Dash, then Jump</b> is the dash-jump, low and long with its own arc. <b>Lantern flash</b> eats every orb in the air'+
     (S.doubleJump?', <b>Double Jump</b> clears shields':'')+
-    '. Hounds lunge through where you were, shades throw fans and bursts, the Warden throws rings with one gap. In VR your real body is the hitbox — step and duck.</p>'+
+    '. Hounds lunge through where you were, shades throw fans and bursts, and the Warden changes pattern every loop. Death ends the run and rerolls the map. In VR your real body is the hitbox — step and duck.</p>'+
     '<p>Console: RT fire · LT swat/steady · RB swap · LB or B dash · A jump · X lantern · Y tonic. Keys: C or right mouse swat/steady · Shift dash · Space jump · Q lantern.</p>';
 }
 function saveHtml(){
   if(S.fight&&S.fight.tutorial)
     return '<p>Finish or skip training first — then the code will hold your real run.</p>';
-  return '<p>This code is your run: seed, road tile, health, gear, Finn\'s choice, Double Jump, settings. '+
+  return '<h3 style="margin-top:4px">Map seed · replay or share</h3>'+
+    '<p>Same code, same wilds: river, routes, chunks, town and boss pattern. Playing a seed starts a fresh run on that map.</p>'+
+    '<div class="seedrow"><input id="seedCode" readonly value="'+mapSeedCode()+'" aria-label="Current map seed code">'+
+    '<button class="btn" data-act="copyseed">Copy seed</button></div>'+
+    '<div class="seedrow"><input id="seedInput" placeholder="WILD-427-L1" aria-label="Paste a map seed code" autocomplete="off" spellcheck="false">'+
+    '<button class="btn primary" data-act="playseed">Play this map</button></div>'+
+    '<p id="seedMsg" style="color:#7fb8ff;font-weight:700;min-height:20px"></p>'+
+    '<h3>Save code</h3>'+
+    '<p>This code is your run: seed, chunks, pins, rumors, health, gear, Finn\'s choice, Double Jump, settings. '+
     'Keep it anywhere; paste it back and you are exactly here. '+
     (S.fight&&S.fight.live?"Mid-fight, it checkpoints at the start of this fight. ":"")+
     'The game panel cannot promise browser storage will survive, so the code is the save.</p>'+
@@ -3204,8 +3625,8 @@ function testHtml(){
     ["View · window",cv.clientWidth+"×"+cv.clientHeight+" · "+window.innerWidth+"×"+window.innerHeight],
     ["Screen",screen.width+"×"+screen.height+" · DPR "+(window.devicePixelRatio||1)+" · "+escHtml(orient)],
     ["Quality · audio",SET.quality+" · "+(AC?AC.state+(SET.muted?" muted":" "+Math.round(SET.volume*100)+"%"):"tap first")],
-    ["Run","WILD-"+S.seed+" · "+S.mode+(S.mode==="map"?" tile "+S.tile:S.arena?" "+S.arena:"")+" · "+diffDef().label],
-    ["Double Jump",S.doubleJump?"Earned · ledge open":"Locked"]
+    ["Run",mapSeedCode()+" · "+S.mode+(S.mode==="map"?" tile "+S.tile:S.arena?" "+S.arena:"")+" · "+diffDef().label],
+    ["Double Jump",S.doubleJump?"Earned · broken bridge open":"Locked"]
   ];
   var mid=[
     ["Touch · mouse · keys",yn(SEEN.touch)+" · "+yn(SEEN.mouse)+" · "+yn(SEEN.keyboard)],
@@ -3263,6 +3684,19 @@ function loadSaveCode(code){
   tutorialReturn=null; G.key=""; applyQuality(); applyVolume();
   closeSheet(); render();
 }
+/* A seed code is the map, not the save: WILD-427-L2 is seed 427 on
+   loop 2, boss pattern and all, whoever types it in. */
+function playSeedCode(code){
+  var m=String(code||"").trim().toUpperCase().match(/^WILD-(\d{1,6})(?:-L(\d{1,3}))?$/);
+  if(!m) throw new Error("That seed should look like WILD-427-L1.");
+  var vr=S.vr;
+  newRun(parseInt(m[1],10));
+  S.loop=clamp((parseInt(m[2]||"1",10)||1)-1,0,99);
+  S.townChanges=Math.min(TOWN_CHANGES.length,S.loop);
+  S.vr=vr; S.intro=false; CHUNK_CACHE=null; G.key=""; tutorialReturn=null;
+  closeSheet(); enterWalk("town");
+  return mapSeedCode();
+}
 function applyQuality(){
   if(!G.renderer) return;
   var dpr=window.devicePixelRatio||1;
@@ -3303,8 +3737,8 @@ document.addEventListener("click",function(ev){
   }
   else if(a==="newrun"){
     var keepVr=S.vr; closeSheet(); tutorialReturn=null;
-    newRun(100+Math.floor(Math.random()*900)); S.vr=keepVr; G.key=""; render();
-    toast("New run · seed WILD-"+S.seed);
+    newRun(1000+Math.floor(Math.random()*9000)); S.vr=keepVr; CHUNK_CACHE=null; G.key=""; render();
+    toast("New run · map "+mapSeedCode());
   }
   else if(a==="copysave"){
     var ta=$("saveCode"), msg=$("copyMsg");
@@ -3317,9 +3751,27 @@ document.addEventListener("click",function(ev){
     }
   }
   else if(a==="loadsave"){
-    try{ loadSaveCode($("loadCode").value); toast("Run resumed · seed WILD-"+S.seed); }
+    try{ loadSaveCode($("loadCode").value); toast("Run resumed · map "+mapSeedCode()); }
     catch(e){ var lm=$("loadMsg"); if(lm) lm.textContent=e.message; }
   }
+  else if(a==="copyseed"){
+    var si=$("seedCode"), sm=$("seedMsg");
+    if(si){
+      si.focus(); si.select();
+      var sdone=function(){ if(sm) sm.textContent="Seed copied: "+si.value; };
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(si.value).then(sdone).catch(function(){ if(sm) sm.textContent="Selected — copy it from here."; });
+      else if(sm) sm.textContent="Selected — copy it from here.";
+    }
+  }
+  else if(a==="playseed"){
+    try{ var code=playSeedCode($("seedInput").value); toast("Map "+code+" · fresh run"); }
+    catch(e){ var em=$("seedMsg"); if(em){ em.style.color="#ffb59a"; em.textContent=e.message; } }
+  }
+  else if(a==="mappin"){
+    var xy=String(v||"").split(","); cyclePin(parseInt(xy[0],10),parseInt(xy[1],10));
+  }
+  else if(a==="pincurrent"){ if(S.walk==="chunk") cyclePin(S.chunkX,S.chunkY); }
   else if(a==="entervr"){ closeSheet(); enterVR(); }
   else if(a==="vrcheck") showVrDiag();
   else if(a==="vrclose") $("vrdiag").hidden=true;
@@ -3340,19 +3792,27 @@ document.addEventListener("click",function(ev){
     var c2=encounterDef().choices[+v]; c2.fn(); S.eventDone=true; backToRoad(); toast(c2.msg);
   }
   else if(a==="onward"){
-    transition("The road",S.cleared.thicket?"The cave road":"East, again",
-      S.cleared.thicket?"Hollow Cave is marked ahead":"The next mark is already glowing",function(){
-      S.panel=null; S.fight=null; S.arena=null; enterChunk(S.chunkX,S.chunkY,"center");
+    var pending=S.pendingCrossing; S.pendingCrossing=null;
+    transition("The road",pending?"Across the rapids":S.cleared.thicket?"The cave road":"East, again",
+      pending?"The short way, earned":S.cleared.thicket?"Hollow Cave is marked ahead":"The next mark is already glowing",function(){
+      S.panel=null; S.fight=null; S.arena=null;
+      if(pending) enterChunk(pending.x,pending.y,pending.from);
+      else enterChunk(S.chunkX,S.chunkY,"center");
     });
   }
   else if(a==="carryhome"){
     transition("The bell rings","Loop "+(S.loop+2),"The wilds grow back different, and meaner",function(){
       S.panel=null; S.fight=null; S.arena=null;
       S.loop++; S.cleared={}; S.chunkDone={}; S.seenChunks={}; S.trail=[]; S.roamDone={};
+      S.pins={}; S.rumors={}; S.lastRumor=""; S.rapidsCleared=false; S.pendingCrossing=null;
       S.highDone={}; S.shortcuts={}; S.shopDone=false; S.eventDone=false; S.wayQuest=0;
-      S.densCleared=0; S.stage=1; S.hp=S.maxhp; CHUNK_CACHE=null;
+      S.densCleared=0; S.stage=1; S.hp=S.maxhp; CHUNK_CACHE=null; G.key="";
       enterWalk("town");
-      setTimeout(function(){ toast("Loop "+(S.loop+1)+" · new wilds, harder fights, target marked"); },700);
+      setTimeout(function(){
+        toast("Loop "+(S.loop+1)+" · Emberwick built the "+
+          TOWN_UPGRADES[Math.min(S.loop-1,TOWN_UPGRADES.length-1)].toLowerCase()+
+          " · boss: "+bossPatternDef().name);
+      },700);
     });
   }
   else if(a==="talk") talk(v);
@@ -3364,7 +3824,7 @@ document.addEventListener("click",function(ev){
   else if(a==="skipdialog"){ var d2=S.dialog; if(d2){ d2.i=d2.lines.length-1; render(); } }
   else if(a==="choice"){ var c=S.dialog.choices[+v]; S.dialog=null; c.fn(); render(); }
   else if(a==="closepanel"){ S.panel=null; render(); }
-  else if(a==="reroll"){ var vr=S.vr; newRun(100+Math.floor(Math.random()*900)); S.vr=vr; render(); toast("New run · seed WILD-"+S.seed); }
+  else if(a==="reroll"){ var vr=S.vr; newRun(1000+Math.floor(Math.random()*9000)); S.vr=vr; CHUNK_CACHE=null; G.key=""; render(); toast("New run · map "+mapSeedCode()); }
   else if(a==="startfight") startFight();
   else if(a==="fire") fire();
   else if(a==="flash") doFlash();
@@ -3476,6 +3936,7 @@ document.addEventListener("keydown",function(ev){
       if(k==="shift") walkDash();
       if(k==="e"||k==="enter") walkInteract();
       if(k==="m"){ S.showMap=!S.showMap; render(); }
+      if(k==="x"&&S.showMap&&S.walk==="chunk") cyclePin(S.chunkX,S.chunkY);
       return;
     }
     if(ev.key==="ArrowRight"&&S.mode==="map"){ ev.preventDefault(); moveTile(); } return;
@@ -3539,7 +4000,8 @@ function pollPad(dt){
     padPrev.lt=lt;
   }
   var press=function(n){ var on=!!(g.buttons[n]&&g.buttons[n].pressed), was=padPrev[n]; padPrev[n]=on; return on&&!was; };
-  if(press(0)){ if(live) doJump(); else if(walking){ if(nearWalkPoint()) walkInteract(); else walkJump(); }
+  if(press(0)){ if(S.showMap&&S.walk==="chunk") cyclePin(S.chunkX,S.chunkY);
+    else if(live) doJump(); else if(walking){ if(nearWalkPoint()) walkInteract(); else walkJump(); }
     else { var p=document.querySelector(".btn.primary"); if(p)p.click(); } }
   if(press(1)||press(4)){ if(walking) walkDash(); else doDash(); }
   if(press(8)&&walking){ S.showMap=!S.showMap; render(); }
@@ -4835,8 +5297,9 @@ function pollXR(dt){
     };
     var squeeze=press(1), stick=press(3), lower=press(4), upper=press(5);
     if(S.mode==="walk"){
-      if(squeeze) walkDash();
-      if(lower) walkJump();
+      if(upper){ S.showMap=!S.showMap; render(); XR.checkT=0; }
+      else if(!S.showMap&&squeeze) walkDash();
+      else if(!S.showMap&&lower) walkJump();
     }
     if(live){
       if(squeeze) doDash();
@@ -4857,11 +5320,11 @@ function xrContent(){
     return {title:xrText(f.querySelector(".t"))||"On the road",
       body:xrText(f.querySelector(".d")), buttons:[{label:"Exit VR",exit:true}]};
   }
-  var ov=$("overlay"), title="", body=[];
-  if(S.mode==="map"&&!S.panel&&!S.event&&!S.dialog){
-    title="The road east";
-    body=[xrText(ov.querySelector(".where")), xrText(ov.querySelector(".fightcount")),
-      "The drawn map stays on the flat screen — in VR you stand on the road itself. Move on when you are ready."];
+  var ov=$("overlay"), title="", body=[], isMap=false;
+  if((S.showMap||S.mode==="map")&&!S.panel&&!S.event&&!S.dialog){
+    isMap=true;
+    title="The wilds · "+mapSeedCode();
+    body=[xrText(ov.querySelector(".fightcount")), xrText(ov.querySelector(".rumorbox"))];
   }else if(ov.querySelector(".cards")){
     title="Emberwick";
     var o=objective();
@@ -4878,7 +5341,7 @@ function xrContent(){
   if(S.toast) body.push(S.toast);
   var buttons=[];
   ov.querySelectorAll("button").forEach(function(b){
-    if(b.classList.contains("tilebtn")) return;
+    if(b.classList.contains("tilebtn")||b.classList.contains("mapchunk")) return;
     var label;
     if(b.classList.contains("card"))
       label=xrText(b.querySelector("h2"))+" — "+xrText(b.querySelector(".gives"));
@@ -4891,7 +5354,7 @@ function xrContent(){
   });
   buttons=buttons.slice(0,5);
   buttons.push({label:"Exit VR",exit:true});
-  return {title:title,body:body.filter(Boolean).join("\n\n"),buttons:buttons};
+  return {title:title,body:body.filter(Boolean).join("\n\n"),buttons:buttons,map:isMap};
 }
 function rr(g,x,y,w,h,r){
   g.beginPath();
@@ -4914,6 +5377,71 @@ function wrapXr(g,text,x,y,maxW,lineH,maxY){
   }
   return y;
 }
+/* The same chunk map, drawn for the headset: fog, rumors, routes,
+   pins, you, and the boss. Pin this chunk cycles your mark. */
+function drawXrMap(g,x0,y0,w,h){
+  var m=wildsMap(), cw=w/9, ch=h/3;
+  g.fillStyle="#0c0e13"; rr(g,x0-8,y0-8,w+16,h+16,18); g.fill();
+  g.textAlign="center";
+  var cell=function(x,y,fill,stroke,lw){
+    g.fillStyle=fill; g.strokeStyle=stroke; g.lineWidth=lw||2;
+    rr(g,x0+x*cw+4,y0+y*ch+4,cw-8,ch-8,12); g.fill(); g.stroke();
+  };
+  cell(0,1,"#2a3448",S.walk==="town"?"#ff8a2a":"#4a5a74",S.walk==="town"?5:2);
+  g.fillStyle="#f2f0eb"; g.font="800 19px 'Alegreya Sans SC', sans-serif";
+  g.fillText("EMBER-",x0+cw/2,y0+ch*1.48); g.fillText("WICK",x0+cw/2,y0+ch*1.68);
+  for(var x=0;x<8;x++) for(var y=0;y<3;y++){
+    var c=m.cells[x+","+y], key=x+","+y, seen=!!S.seenChunks[key],
+        rumored=!seen&&!!S.rumors[key],
+        here=S.walk==="chunk"&&S.chunkX===x&&S.chunkY===y;
+    cell(x+1,y,seen?(c.loc==="rocky"?"#2c343a":c.loc==="thicket"?"#182b1e":"#223128")
+      :rumored?"#17263a":"#11151d",here?"#ff8a2a":rumored?"#31527e":"#2a3448",here?6:2);
+    var cx=x0+(x+1.5)*cw, cy=y0+(y+.5)*ch;
+    if(seen){
+      g.fillStyle=c.kind==="hazard"?"#ffb59a":c.kind==="waytown"?"#8fd6b4":"#f2f0eb";
+      g.font="800 18px 'Alegreya Sans SC', sans-serif";
+      var words=c.name.toUpperCase().split(" ");
+      g.fillText(words[0],cx,cy-2,cw-14);
+      if(words[1]) g.fillText(words.slice(1).join(" "),cx,cy+20,cw-14);
+      if(chunkDone(c)){ g.fillStyle="#8fd6b4"; g.font="800 22px sans-serif";
+        g.fillText("✓",x0+(x+2)*cw-18,y0+y*ch+28); }
+    }else if(rumored){
+      g.fillStyle="#7fb8ff"; g.font="800 18px 'Alegreya Sans SC', sans-serif";
+      g.fillText(chunkKindLabel(c).replace(/^an? /,"").toUpperCase()+"?",cx,cy+6,cw-12);
+    }else{
+      g.fillStyle="#3d4a61"; g.font="800 34px sans-serif"; g.fillText("?",cx,cy+12);
+    }
+    var pin=pinDef(S.pins[key]);
+    if(pin){
+      g.beginPath(); g.arc(x0+(x+2)*cw-20,y0+(y+1)*ch-20,16,0,6.29);
+      g.fillStyle=pin.bg; g.fill(); g.strokeStyle=pin.color; g.lineWidth=3; g.stroke();
+      g.fillStyle=pin.color; g.font="800 20px sans-serif";
+      g.fillText(pin.mark,x0+(x+2)*cw-20,y0+(y+1)*ch-13);
+    }
+    if(here){
+      g.beginPath(); g.arc(cx,cy-28,11,0,6.29);
+      g.fillStyle="#ff7a1a"; g.fill(); g.strokeStyle="#ffc08a"; g.lineWidth=3; g.stroke();
+    }
+  }
+  /* river and its three crossings */
+  var rx=x0+4*cw;
+  g.strokeStyle="#2f7fd0"; g.lineWidth=8; g.beginPath();
+  g.moveTo(rx,y0+4); g.bezierCurveTo(rx+10,y0+h*.33,rx-10,y0+h*.66,rx,y0+h-4); g.stroke();
+  [0,1,2].forEach(function(row){
+    var cy=y0+(row+.5)*ch, safe=row===m.bridgeRow, rapids=row===1;
+    var col=safe?"#8fd6b4":rapids?"#e86a3d":S.doubleJump?"#4da3ff":"#7e8aa0";
+    g.beginPath(); g.arc(rx,cy,17,0,6.29);
+    g.fillStyle="#0c0e13"; g.fill(); g.strokeStyle=col; g.lineWidth=4; g.stroke();
+    g.fillStyle=col; g.font="800 20px sans-serif";
+    g.fillText(safe?"✓":rapids?(S.rapidsCleared?"✓":"!"):"⇈",rx,cy+7);
+  });
+  var tg=runTarget(), tx=x0+(tg.x+1.5)*cw, ty=y0+(tg.y+.5)*ch;
+  g.strokeStyle="#ff7a1a"; g.lineWidth=5;
+  g.beginPath(); g.arc(tx,ty,30,0,6.29); g.stroke();
+  g.fillStyle="#ffc08a"; g.font="800 17px 'Alegreya Sans SC', sans-serif";
+  g.fillText("BOSS",tx,ty+52);
+  g.textAlign="left";
+}
 function drawXrPanel(){
   var c=XR.content; if(!c) return;
   var m=XR.panel, g=m.userData.canvas.getContext("2d"), W=1024, H=800;
@@ -4927,8 +5455,14 @@ function drawXrPanel(){
   g.fillText(c.title,52,92,W-104);
   var bh=70, gap=12, n=c.buttons.length;
   var by=H-34-n*bh-(n-1)*gap;
-  g.font="400 31px 'Alegreya Sans', sans-serif"; g.fillStyle="#d3dbe9";
-  wrapXr(g,c.body,52,150,W-104,41,by-30);
+  if(c.map){
+    drawXrMap(g,52,122,W-104,292);
+    g.font="400 26px 'Alegreya Sans', sans-serif"; g.fillStyle="#d3dbe9";
+    wrapXr(g,c.body,52,452,W-104,34,by-18);
+  }else{
+    g.font="400 31px 'Alegreya Sans', sans-serif"; g.fillStyle="#d3dbe9";
+    wrapXr(g,c.body,52,150,W-104,41,by-30);
+  }
   XR.buttons=c.buttons.map(function(b,i){
     var y=by+i*(bh+gap), rect={x:52,y:y,w:W-104,h:bh};
     rr(g,rect.x,y,rect.w,bh,18);
@@ -4979,7 +5513,7 @@ function drawXrWalkHud(){
     g.fillStyle="#aebbd2"; g.font="400 28px 'Alegreya Sans', sans-serif";
     g.fillText(p?"Trigger to talk / go · "+p.sub:o[1],x,124,720);
     g.font="400 24px 'Alegreya Sans', sans-serif"; g.fillStyle="#93a3bd";
-    g.fillText("Left stick walks · squeeze dash, then jump · walk through doorways",x,172,720);
+    g.fillText("Left stick walks · squeeze dash, then jump · B/Y map · walk through doorways",x,172,720);
   }
   XR.hudExit={x:788,y:42,w:196,h:116};
   rr(g,XR.hudExit.x,XR.hudExit.y,XR.hudExit.w,XR.hudExit.h,20);
@@ -5098,7 +5632,8 @@ function updateXR(dt){
     var c=xrContent();
     if(c){
       var k=JSON.stringify([c.title,c.body,
-        c.buttons.map(function(b){ return b.label+(b.disabled?"!":""); })]);
+        c.buttons.map(function(b){ return b.label+(b.disabled?"!":""); }),
+        c.map?[S.chunkX,S.chunkY,S.walk,S.seenChunks,S.pins,S.rumors,S.rapidsCleared,S.doubleJump,S.loop]:""]);
       XR.content=c;
       if(k!==XR.contentKey){ XR.contentKey=k; XR.hover=-1; drawXrPanel(); }
       else c.buttons.forEach(function(b,i){ if(XR.buttons[i]) XR.buttons[i].el=b.el; });
@@ -5272,7 +5807,11 @@ window.GameDemo={state:function(){return S},player:P,input:IN,fire:fire,
   doJump:doJump,doDash:doDash,doFlash:doFlash,shieldBlocks:shieldBlocks,perf:PERF,
   weapons:WEAPONS,swapWeapon:swapWeapon,beginGuard:beginGuard,endGuard:endGuard,doSwat:doSwat,
   isSteadied:isSteadied,startEndless:startEndless,endEndless:endEndless,addCombo:addCombo,perfectDodge:perfectDodge,spawnBullet:spawnBullet,shadePattern:shadePattern,wardenPattern:wardenPattern,
-  spawnEnemy:spawnEnemy,clearEnemies:clearEnemies,updateFight:updateFight,moveTile:moveTile};
+  spawnEnemy:spawnEnemy,clearEnemies:clearEnemies,updateFight:updateFight,moveTile:moveTile,
+  wildsMap:wildsMap,chunkGates:chunkGates,enterChunk:enterChunk,enterWalk:enterWalk,
+  cyclePin:cyclePin,rumorFor:rumorFor,mapSeedCode:mapSeedCode,playSeedCode:playSeedCode,
+  bossPatternDef:bossPatternDef,downed:downed,endRunByDeath:endRunByDeath,
+  buildWalkObjects:buildWalkObjects,updateWalk:updateWalk,talk:talk,mapHtml:mapHtml};
 
 
 /* ---------- home-screen widget ----------
