@@ -175,6 +175,31 @@
   .vrsitebtn:focus-visible{outline:3px solid #ff8a2a;outline-offset:2px}
   .vrsitebtn small{font-family:"Alegreya Sans",sans-serif;font-weight:700;font-size:12.5px;color:#b9d9ff;letter-spacing:0}
   .ctrls{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .diffrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px}
+  .diffbtn{text-align:left;border:1px solid #2a4266;background:#0d1017;color:#d3dbe9;border-radius:13px;
+    padding:8px 12px;min-height:52px;line-height:1.15}
+  .diffbtn b{font-family:"Alegreya Sans SC",sans-serif;font-size:17px;display:block;color:#f2f0eb}
+  .diffbtn span{font-size:11.5px;color:#93a3bd;display:block;margin-top:1px}
+  .diffbtn[aria-pressed="true"]{background:#2a1a0c;border-color:#ff7a1a}
+  .diffbtn[aria-pressed="true"] b{color:#ffc08a}
+  .startgrid{display:grid;grid-template-columns:1fr 1fr auto;gap:6px 16px;align-items:end;margin-top:9px}
+  .startgrid label{font-size:12px;font-weight:800;color:#93a3bd;letter-spacing:.05em;text-transform:uppercase;display:block}
+  .startgrid input[type=range]{width:100%;accent-color:#ff7a1a;min-height:30px}
+  .startgrid .setval{margin-top:-6px}
+  @media (orientation:landscape) and (max-height:560px){
+    .diffrow{margin-top:7px;gap:6px}.diffbtn{min-height:44px;padding:6px 10px}
+    .diffbtn b{font-size:15px}.diffbtn span{font-size:10.5px}
+    .startgrid{margin-top:5px}.vrsitebtn{min-height:44px;font-size:16px;margin-top:8px;padding:6px 14px}
+    .intropanel .sub{display:none}
+    .intropanel h2{font-size:19px;margin-bottom:2px}
+    .intropanel p{font-size:13px;margin-bottom:0}
+    .intropanel .vrsitebtn{min-height:38px;font-size:15px;margin-top:6px}
+    .intropanel .vrsitebtn small{display:none}
+    .intropanel .startgrid input[type=range]{min-height:22px}
+    .intropanel .row{flex-wrap:nowrap;margin-top:7px}
+    .intropanel .btn{white-space:nowrap}
+  }
+  @media (max-width:680px) and (orientation:portrait){.startgrid{grid-template-columns:1fr 1fr}.diffbtn span{font-size:10.5px}}
   .ctrls span{background:#0d0e12;border:1px solid #24344d;color:#aebbd2;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:700}
 
   /* ---------- map ---------- */
@@ -331,13 +356,20 @@
   .pausebtn{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:12;pointer-events:auto;
     border:1px solid rgba(147,165,196,.5);background:rgba(7,7,9,.85);color:#eceaf0;border-radius:999px;
     min-height:36px;padding:5px 15px;font-weight:800;font-size:12.5px;font-family:"Alegreya Sans SC",sans-serif;letter-spacing:.06em}
-  .tutorialPrompt{position:absolute;top:54px;left:50%;transform:translateX(-50%);z-index:12;width:min(540px,72%);
-    background:rgba(7,7,9,.92);border:1px solid #ff7a1a;border-radius:16px;padding:10px 16px;text-align:center;pointer-events:auto;
-    box-shadow:0 14px 34px rgba(0,0,0,.5)}
-  .tutorialPrompt small{display:block;color:#ff8a2a;font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:10.5px}
-  .tutorialPrompt b{font-family:"Alegreya Sans SC",sans-serif;font-size:20px;line-height:1.08;display:block;margin:2px 0}
-  .tutorialPrompt span{color:#bcc7da;font-size:13px;line-height:1.3;display:block}
-  .tutorialPrompt button{margin-top:7px;border:0;background:transparent;color:#93a3bd;font-weight:800;font-size:12px;min-height:28px;text-decoration:underline}
+  /* A tip, not a wall: one slim strip at the top edge. The crosshair,
+     the enemy and your hands stay visible; doing the thing advances
+     it, ✕ hides this step, Skip leaves training. */
+  .tutorialPrompt{position:absolute;top:50px;left:50%;transform:translateX(-50%);z-index:12;
+    width:min(360px,52%);background:rgba(7,7,9,.88);border:1px solid rgba(255,138,42,.65);
+    border-radius:12px;padding:6px 38px 7px 12px;text-align:left;pointer-events:auto;
+    box-shadow:0 8px 20px rgba(0,0,0,.45)}
+  .tutorialPrompt small{color:#ff8a2a;font-weight:800;letter-spacing:.09em;text-transform:uppercase;font-size:9.5px;margin-right:7px}
+  .tutorialPrompt b{font-family:"Alegreya Sans SC",sans-serif;font-size:15px;line-height:1.1}
+  .tutorialPrompt span{color:#bcc7da;font-size:12px;line-height:1.25;display:block;margin-top:1px}
+  .tutorialPrompt .tux{position:absolute;top:4px;right:4px;width:28px;min-height:28px;border:1px solid #2a4266;
+    background:#10141d;color:#d3dbe9;border-radius:50%;font-weight:800;font-size:13px;padding:0;line-height:1}
+  .tutorialPrompt .tuskip{position:absolute;right:8px;bottom:2px;border:0;background:transparent;
+    color:#7e8aa0;font-weight:800;font-size:10.5px;min-height:20px;padding:0;text-decoration:underline}
   .abilitybar{height:5px;border-radius:99px;background:#241a0c;margin-top:5px;overflow:hidden}
   .ab.guard{width:76px;height:76px;border-color:rgba(127,184,255,.75);background:rgba(10,22,40,.88);font-size:13px}
   .ab.guard small{color:#7fb8ff}
@@ -350,6 +382,38 @@
   /* A controller in active use takes the screen: the stick and buttons
      drawn for thumbs go away until the next touch brings them back. */
   body.padmode #joy,body.padmode .joylabel,body.padmode .abilities{display:none!important}
+  body.padmode .controlHint{display:none!important}
+  body.photomode header,body.photomode #overlay,body.photomode #arenaUI,body.photomode #padBar{display:none!important}
+  /* Controller first: the button that does it is on screen, always.
+     A badge for the pad in your hands, a bright frame on the choice
+     the D-pad has picked, and one hint bar that says what every
+     button does right now — walking, talking, menus, map, fight. */
+  .padkey{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;
+    border-radius:6px;background:#1a2233;color:#ffc08a;border:1px solid #6e3d16;
+    font-weight:800;font-size:10.5px;font-family:"Alegreya Sans SC",sans-serif;
+    line-height:1;vertical-align:-4px;letter-spacing:.02em}
+  .padkey.blue{color:#7fb8ff;border-color:#1b4f8a}
+  #walkPrompt .padkey{min-width:24px;height:24px;font-size:13px;margin-right:7px;vertical-align:-7px;
+    background:#ff7a1a;color:#23160a;border-color:#ffc08a;border-radius:999px}
+  .padfocus{outline:3px solid #ff8a2a!important;outline-offset:2px;
+    box-shadow:0 0 0 5px rgba(255,122,26,.28),0 10px 26px rgba(0,0,0,.5)!important;
+    border-color:#ffc08a!important;position:relative;z-index:3}
+  #padBar{position:absolute;left:50%;transform:translateX(-50%);
+    bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:58;pointer-events:none;display:flex;gap:2px 11px;flex-wrap:wrap;justify-content:center;
+    width:max-content;max-width:calc(100% - 16px);background:rgba(6,6,9,.82);
+    border:1px solid rgba(42,66,102,.8);border-radius:999px;padding:4px 12px;color:#aebbd2;
+    font-size:11.5px;font-weight:700;line-height:1.45;text-align:center}
+  #padBar[hidden]{display:none}
+  #padBar .hi{white-space:nowrap}
+  body.padmode #overlay{padding-bottom:40px}
+  body.padmode .subtitle{bottom:40px}
+  body.padmode .sheetcard,body.padmode .vrdiagcard{padding-bottom:40px}
+  @media (orientation:landscape) and (max-height:560px){
+    #padBar{font-size:11px;padding:3px 10px;gap:2px 9px;bottom:4px}
+    body.padmode .subtitle{bottom:34px}
+    body.padmode #overlay{padding-bottom:34px}
+  }
   .ab.swap{width:76px;height:54px;border-radius:16px;font-size:12px}
   .ab.swap small{color:#ffc08a;font-size:10.5px;font-weight:800}
   #weaponTag{margin-top:6px;color:#ffc08a;font-weight:800;font-size:12.5px;line-height:1.2}
@@ -379,8 +443,15 @@
     padding:12px 22px;font-weight:800;font-size:16px;box-shadow:0 14px 34px rgba(0,0,0,.55);white-space:nowrap}
   #walkPrompt[hidden]{display:none}
   #walkPrompt small{color:#ffc08a}
-  .mapbtn{position:absolute;top:10px;right:10px;z-index:12;pointer-events:auto;border:1px solid rgba(147,165,196,.55);
-    background:rgba(7,7,9,.88);color:#eceaf0;border-radius:999px;padding:8px 16px;font-weight:800;min-height:40px}
+  .mapbtn{position:absolute;top:8px;right:8px;z-index:12;pointer-events:auto;
+    border:1px solid rgba(147,165,196,.55);background:rgba(7,7,9,.88);color:#eceaf0;
+    border-radius:12px;padding:3px 3px 1px;font-weight:800;min-height:0;line-height:1;
+    box-shadow:0 8px 20px rgba(0,0,0,.45)}
+  .mapbtn canvas{display:block;width:152px;height:95px;border-radius:9px}
+  .mapbtn span{display:block;font-size:9.5px;letter-spacing:.14em;color:#93a3bd;
+    font-family:"Alegreya Sans SC",sans-serif;padding:2px 0 2px}
+  @media (orientation:landscape) and (max-height:560px){.mapbtn canvas{width:140px;height:87px}}
+  @media (max-width:680px) and (orientation:portrait){.mapbtn canvas{width:116px;height:72px}}
   /* bottom talking window: the world keeps moving behind it */
   .subtitle{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:16;
     width:min(720px,calc(100% - 20px));display:flex;gap:14px;align-items:center;
@@ -522,7 +593,7 @@
     .menubtn{padding:5px 10px;min-height:36px}
     .menugrid,.testgrid{grid-template-columns:1fr}
     .setrow{grid-template-columns:minmax(0,1fr) 138px}
-    .tutorialPrompt{width:min(330px,88%);top:132px}
+    .tutorialPrompt{width:min(300px,80%);top:104px}
     .pausebtn{top:98px;left:auto;right:10px;transform:none}
     .controlHint{top:auto;bottom:232px}
   }
@@ -531,9 +602,9 @@
     .sheetcard{padding:12px 16px}
     .sheetcard h2{font-size:21px}
     .setrow{padding:6px 0}
-    .tutorialPrompt{top:44px;padding:7px 13px;width:min(470px,58%)}
-    .tutorialPrompt b{font-size:17px}
-    .tutorialPrompt span{font-size:12px}
+    .tutorialPrompt{top:42px;padding:5px 36px 6px 11px;width:min(330px,46%)}
+    .tutorialPrompt b{font-size:14px}
+    .tutorialPrompt span{font-size:11.5px}
     .pausebtn{top:7px;min-height:32px}
     .testgrid .vrrows div{padding:4px 9px;font-size:12px}
   }
@@ -601,6 +672,7 @@
     <div id="err"></div>
     <div id="vrdiag" hidden></div>
     <div id="sheet" hidden></div>
+    <div id="padBar" hidden aria-live="polite"></div>
     <div id="laser"></div>
     <div id="fade" aria-hidden="true"></div>
     <div id="boot" role="status" aria-live="polite">
@@ -718,16 +790,30 @@ var lerp=function(a,b,t){return a+(b-a)*t};
 /* Ability-based combat tuning. Settings travel in the save code; this
    static panel makes no promise that browser storage will survive. */
 var SET={sens:1,difficulty:"normal",assist:1,shake:1,volume:.8,muted:false,
-  quality:"balanced",snap:30,vignette:true,ambience:true,music:true};
+  quality:"balanced",snap:30,vignette:true,ambience:true,music:true,bulletSpeed:1,colorblind:false,timer:false,musicVol:.85,heartbeat:true};
 var PERF={fps:0,ms:0,frames:0,t:0,worst:0};
 var SEEN={touch:false,mouse:false,keyboard:false,controller:false,padId:""};
 var paused=false, sheetTab="play";
 function diffDef(){
-  var d=Object.assign({}, {story:{label:"Story",hp:.7,dmg:.6,speed:.85,rate:1.45,bullets:.6},
-    normal:{label:"Normal",hp:1,dmg:1,speed:1,rate:1,bullets:1},
-    hard:{label:"Hard",hp:1.25,dmg:1.3,speed:1.1,rate:.84,bullets:1.25}}[SET.difficulty]||{label:"Normal",hp:1,dmg:1,speed:1,rate:1,bullets:1});
+  /* Kene, Dec 11 playtest: far too easy even on Hard — and it was,
+     because 1.3x damage rounds a 1-damage bite straight back to 1.
+     Pressure now, not sponges: more bodies at once, reinforcements
+     mid-wave, faster readable orbs with the same safe lanes, hounds
+     that flank, a director that punishes camping sooner, and healing
+     you have to earn. Story stays the gentle road. */
+  var DIFFS={
+    story:{label:"Story",hp:.7,dmg:.6,speed:.85,rate:1.45,bullets:.6,orb:.85,extra:0,rein:0,
+      heal:2,tonic:7,camp:4.5,campCd:8,invuln:.7,flank:.15,windup:1.15,comboHeal:10,lead:0,elite:0,cap:8,overlap:0,healTime:0},
+    normal:{label:"Normal",hp:1.15,dmg:1.6,speed:1.08,rate:.86,bullets:1.2,orb:1.12,extra:1,rein:1,
+      heal:1,tonic:5,camp:2.8,campCd:5.5,invuln:.5,flank:.4,windup:.9,comboHeal:12,lead:.45,elite:.12,cap:9,overlap:1,healTime:.9},
+    hard:{label:"Hard",hp:1.35,dmg:2.2,speed:1.18,rate:.7,bullets:1.5,orb:1.28,extra:2,rein:3,
+      heal:0,tonic:4,camp:2.0,campCd:4.5,invuln:.42,flank:.65,windup:.78,comboHeal:16,lead:.7,elite:.22,cap:11,overlap:2,healTime:1.2}};
+  var d=Object.assign({},DIFFS[SET.difficulty]||DIFFS.normal);
   var L=(typeof S!=="undefined"&&S.loop)||0;   /* every loop home, the wilds come back meaner */
   d.hp*=1+L*.22; d.speed*=1+L*.06; d.rate*=Math.max(.55,1-L*.09); d.bullets*=1+L*.15;
+  if(typeof S!=="undefined"&&S.fight&&S.fight.night){  /* night: meaner, better paid */
+    d.hp*=1.12; d.rate*=.9; d.bullets*=1.15; d.elite=Math.min(.35,d.elite+.08);
+  }
   return d;
 }
 function runTarget(){ var m=wildsMap(); return {x:7,y:m.rows[7],name:"Hollow Cave"}; }
@@ -847,7 +933,7 @@ function newRun(seed){
     caveAdds:2+Math.floor(r()*2),
     loot:r()<0.5?"a smith's whetstone":"a field tonic",
     encounter:["waystone","spring","snare"][Math.floor(r()*3)],
-    fight:null, arena:null, flash:0, shake:0, hitmark:0, swing:0
+    fight:null, arena:null, flash:0, shake:0, hitmark:0, swing:0, mods:{}, contracts:{}, bossChoice:"", runTime:0, bestTime:0, caches:0, nightWins:0
   };
 }
 newRun(427);
@@ -883,6 +969,7 @@ function renderHud(){
       (S.doubleJump?'<span class="chip on">Double Jump</span>':"")+
       (S.tonic?'<span class="chip on">Tonic ×'+S.tonic+'</span>':"")+
       '<span class="chip">◉ '+S.coins+'</span>'+
+      (SET.timer?'<span class="chip" id="runTimer">'+Math.floor(S.runTime/60)+":"+String(Math.floor(S.runTime%60)).padStart(2,"0")+(S.bestTime?" · best "+Math.floor(S.bestTime/60)+":"+String(S.bestTime%60).padStart(2,"0"):"")+'</span>':"")+
     '</div>'+
     '<button class="fsbtn" data-act="fullscreen" type="button">'+(document.fullscreenElement?'✕ Exit<span class="fsw"> full screen</span>':'⛶ Full<span class="fsw"> screen</span>')+'</button>'+
     '<button class="vrbtn" data-act="entervr" type="button">'+(XR.presenting?"Exit VR":"Enter VR")+'</button>'+
@@ -917,12 +1004,26 @@ function render(){
 function toast(msg){ S.toast=msg; render(); setTimeout(function(){ if(S.toast===msg){S.toast="";render();} },3400); }
 
 function introHtml(){
-  return '<div class="panel floatpanel"><div class="sub">Narrative · Emberwick</div>'+
+  /* Set it up once, right here, then walk in. Defaults are already
+     picked, everything stays changeable in the menu, and the choices
+     ride in the save code. */
+  var diffs=[["story","Story","The gentle road"],["normal","Normal","Bites. Keep moving."],
+    ["hard","Hard","Reinforcements. No wave healing."]];
+  var pct=function(v){ return Math.round(v*100)+"%"; };
+  return '<div class="panel floatpanel intropanel"><div class="sub">Narrative · Emberwick</div>'+
     '<h2>Three nights dark</h2>'+
     '<p>The grid died mid-signal. Something east ripped out the ignition core, and Mara is waiting under the tower.</p>'+
     (onVrSite()?"":'<a class="vrsitebtn" href="'+VR_SITE+'" target="_blank" rel="noopener">Open VR version (GitHub) →<small>kenco338.github.io/Game-demo-vr · the one that works in the Quest</small></a>')+
-    '<div class="ctrls"><span>Fast bullet-hell fights · keep moving</span><span>Dash, then Jump = dash-jump</span><span>Rapids short + risky · bridge long + safe</span><span>Death rerolls the map</span><span>Enter VR, up top</span></div>'+
-    '<div class="row"><span style="color:#7e8aa0;font-size:12.5px">Map '+mapSeedCode()+' · '+S.weather+'</span><span class="sp"></span>'+
+    '<div class="diffrow" role="group" aria-label="Difficulty">'+diffs.map(function(d){
+      return '<button type="button" class="diffbtn" data-act="diff" data-v="'+d[0]+
+        '" aria-pressed="'+(SET.difficulty===d[0])+'"><b>'+d[1]+'</b><span>'+d[2]+'</span></button>';
+    }).join("")+'</div>'+
+    '<div class="startgrid">'+
+      '<div><label>Aim sensitivity</label>'+slider("sens",.5,2,.1,pct)+'</div>'+
+      '<div><label>Volume</label>'+slider("volume",0,1,.05,pct)+'</div>'+
+      '<button class="btn" data-act="fullscreen" type="button">⛶ Full screen</button>'+
+    '</div>'+
+    '<div class="row"><span style="color:#7e8aa0;font-size:12px">Map '+mapSeedCode()+'</span><span class="sp"></span>'+
     '<button class="btn" data-act="tutorial">Training</button>'+
     '<button class="btn" data-act="endless">Endless</button>'+
     '<button class="btn primary" data-act="begin">Walk in</button></div></div>';
@@ -1270,7 +1371,7 @@ function talk(id){
     }else{
       d={who:id,lines:[S.hp<S.maxhp?"Sit by the well. There.":"You look like the road agrees with you."],
         gain:S.hp<S.maxhp?["Health restored"]:[],
-        onEnd:function(){ S.hp=S.maxhp; }};
+        onEnd:function(){ S.hp=SET.difficulty==="hard"?clamp(S.hp+6,0,S.maxhp):S.maxhp; }};
     }
     addRumorLine(d,way.x,way.y);
     d.i=0; S.dialog=d; render(); return;
@@ -1306,8 +1407,13 @@ function talk(id){
         "Sit. There. Whole again."]:[
         "East, then. Drink it before you need it."],
       gain:(hurt?["Health restored"]:[]).concat(S.tonic?[]:["June's tonic ×1"]),
-      onEnd:function(){ S.hp=S.maxhp; if(!S.tonic)S.tonic=1; S.juneMet=true; }};
+      onEnd:function(){ S.hp=SET.difficulty==="hard"?clamp(S.hp+6,0,S.maxhp):S.maxhp; if(!S.tonic)S.tonic=1; S.juneMet=true; }};
   }
+  var route=S.rapidsCleared?"You took the rapids. Still got both boots?"
+    :S.shortcuts.waytown?"Word travels. You found the other town."
+    :S.densCleared?"Dens going quiet out there. That you?"
+    :Object.keys(S.seenChunks).length>5?"Long way round, then. Smart, or scared?":"";
+  if(route&&S.stage>0) d.lines.push(route);
   addRumorLine(d,-1,1);
   d.i=0; S.dialog=d; render();
 }
@@ -1371,12 +1477,21 @@ function wildsMap(){
             "vista","vista","cache","ambush","shrine","hazard","vista","cache"];
   for(var si=pool.length-1;si>0;si--){ var sj=Math.floor(r()*(si+1)), tmp=pool[si]; pool[si]=pool[sj]; pool[sj]=tmp; }
   empty.forEach(function(key,i){ kinds[key]=pool[i%pool.length]; });
+  /* weather is fronts, not dice per chunk: rain you walk into stays
+     rain for a while, mist thins at its edges */
+  var fronts=[];
+  for(var fi=0;fi<4;fi++) fronts.push({x:r()*8,y:r()*3,w:["thin rain","low mist","amber haze","clear"][fi]});
+  var frontWeather=function(x,y){
+    var best=null,bd=1e9;
+    fronts.forEach(function(f){ var d=Math.hypot(f.x-x,(f.y-y)*1.6); if(d<bd){bd=d;best=f;} });
+    return bd>2.6?"clear":best.w;
+  };
   for(var x=0;x<8;x++) for(var yy=0;yy<3;yy++){
     var mi=MAINCOLS.indexOf(x), kind=kinds[x+","+yy];
     cells[x+","+yy]={x:x,y:yy,kind:kind,name:names[kind]||kind,main:mi>=0&&yy===rows[x],mainIndex:mi,
       route:yy===1&&x>=1&&x<=6?"risky":yy===bridgeRow&&x>=1&&x<=6?"safe":"wild",
       loc:kind==="cave"?"rocky":x<=2?"road":x<=5?"thicket":"rocky",
-      weather:["clear","low mist","thin rain","amber haze"][Math.floor(r()*4)],
+      weather:frontWeather(x,yy),
       time:["dawn","day","dusk","night"][clamp(Math.floor(x/1.6+r()*.8),0,3)],
       landmark:["signal spire","dead ironwood","stone arch","scrap monument","crystal tooth"][Math.floor(r()*5)]};
   }
@@ -1414,10 +1529,12 @@ function enterChunk(x,y,from){
   S.mode="walk"; S.walk="chunk"; S.fight=null; S.showMap=false; S.panel=null; S.event=null; GATESET=null;
   S.loc=c.loc; S.place=null;
   ensureScene(); clearWalkObjects();
-  var spawn={west:[-13,0,Math.PI/2],east:[13,0,-Math.PI/2],north:[0,-13,Math.PI],south:[0,13,0],
-    town:[-13,0,Math.PI/2],center:[0,10,0]}[from||"center"];
+  /* clear of the doorway you came through: idling on arrival must
+     never shoot you back where you were */
+  var spawn={west:[-11.2,0,Math.PI/2],east:[11.2,0,-Math.PI/2],north:[0,-11.2,Math.PI],south:[0,11.2,0],
+    town:[-11.2,0,Math.PI/2],center:[0,10,0]}[from||"center"];
   P.x=spawn[0]; P.z=spawn[1]; P.yaw=spawn[2]; P.y=0; P.vy=0; P.vx=0; P.vz=0; P.pitch=0;
-  P.dash=0; P.dashWindow=0; P.dashJumping=false; gateCd=.9;
+  P.dash=0; P.dashWindow=0; P.dashJumping=false; gateCd=1.2;
   if(XR.presenting) XR.rigYaw=P.yaw;
   buildWalkObjects(); render();
 }
@@ -1456,7 +1573,7 @@ function chunkGates(){
       x:d.x,z:d.z,rot:d.rot,
       color:crossing==="rapids"?0xe86a3d:crossing==="bridge"?0x8fd6b4:
         crossing==="broken"?0x4da3ff:n.main?0xff8a2a:0x4da3ff,
-      disabled:locked,
+      disabled:locked,dest:n,
       fn:function(){
         var nx=n.x, ny=n.y, from=d.from;
         if(crossing==="rapids"&&!S.rapidsCleared){
@@ -1476,7 +1593,7 @@ function chunkGates(){
 function enterWalk(area){
   S.mode="walk"; S.walk=area; S.fight=null; S.showMap=false; S.panel=null; S.event=null; GATESET=null;
   if(area==="road"){ enterWilds(); return; }
-  S.loc="town"; S.place=null;
+  S.loc="town"; S.place=null; TOWN_GATE_OPEN=false;
   if(S.outing){ S.outing=false; S.townChanges=Math.min(TOWN_CHANGES.length,S.townChanges+1);
     setTimeout(function(){ toast("Emberwick changed · "+TOWN_CHANGES[S.townChanges-1]); },350); }
   ensureScene();
@@ -1571,7 +1688,27 @@ function beacon(x,z,label,color){
    walk past it — plus a plaza bell for every loop, so Emberwick keeps
    counting even after the last big build. */
 function buildTownUpgrades(){
-  var L=S.loop||0; if(!L) return;
+  var L=S.loop||0;
+  /* scars alongside the upgrades: scorch by the gate, patched fence,
+     a memorial stone for every death and loop */
+  if(L||S.deaths){
+    var sc=new THREE.Mesh(new THREE.CircleGeometry(1.6+L*.2,16),
+      new THREE.MeshBasicMaterial({color:0x14100c,transparent:true,opacity:.72,depthWrite:false}));
+    sc.rotation.x=-Math.PI/2; sc.position.set(3.2,.07,-10.5);
+    G.scene.add(sc); G.walkObjs.push(sc);
+    for(var pi2=0;pi2<Math.min(4,1+L);pi2++){
+      var patch2=mesh(new THREE.BoxGeometry(1.0,.9,.08),mat(pi2%2?0xa97c4c:0x6b5136,.95),
+        -2+pi2*1.2,.6,-12.8);
+      patch2.rotation.z=(pi2-1.5)*.06; G.scene.add(patch2); G.walkObjs.push(patch2);
+    }
+    var stones=Math.min(10,(S.deaths||0)+L);
+    for(var mi=0;mi<stones;mi++){
+      var st2=mesh(new THREE.BoxGeometry(.42,.85,.14),mat(0x7d857e,1),-11+mi*.75,.42,9.5+((mi%2)*.3));
+      st2.rotation.y=.4; st2.rotation.z=(mi%3-1)*.05;
+      G.scene.add(st2); G.walkObjs.push(st2);
+    }
+  }
+  if(!L) return;
   var stone=mat(0x8a7a62,1), dark=mat(0x4a3b2a,1), gold=mat(0xd9a441,.32,.85),
       wood=mat(0x6e4a24,.95), blue=mat(0x2456a8,.9), orange=mat(0xff7a1a,.9);
   var add=function(o){ G.scene.add(o); G.walkObjs.push(o); return o; };
@@ -1684,9 +1821,22 @@ function buildWalkObjects(){
       p.rotation.y=Math.atan2(P.x-NPCS[id].x,P.z-NPCS[id].z);
       G.scene.add(p); G.walkObjs.push(p); G.walkNpcs[id]=p;
     });
-    var gate=buildGate({label:S.stage===0?"Mara first":"East gate",sub:"the seeded wilds",
+    var gate=buildGate({label:S.stage===0?"Mara first":townNight()&&!TOWN_GATE_OPEN?"East gate · barred":"East gate",
+      sub:townNight()&&!TOWN_GATE_OPEN?"night — the lever is yours":"the seeded wilds",
       x:5,z:-12.5,color:0xff8a2a,disabled:S.stage===0});
+    if(townNight()&&!TOWN_GATE_OPEN&&S.stage>0){
+      for(var bi=0;bi<5;bi++) gate.add(mesh(new THREE.CylinderGeometry(.05,.05,3.1,6),
+        mat(0x3d4a58,.5,.7),-.8+bi*.4,1.55,.15));
+      var lever=new THREE.Group(); lever.position.set(1.9,0,1.0);
+      lever.add(mesh(new THREE.BoxGeometry(.4,.7,.4),mat(0x3d4a58,.55,.65),0,.35,0));
+      var arm=mesh(new THREE.CylinderGeometry(.04,.04,1.1,6),mat(0x8a93a2,.4,.8),0,1.0,0);
+      arm.rotation.z=.6; lever.add(arm);
+      var knob=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),new THREE.MeshBasicMaterial({color:0xff7a1a}));
+      knob.position.set(-.32,1.45,0); lever.add(knob); gate.add(lever);
+    }
     G.scene.add(gate); G.walkObjs.push(gate); G.walkBeacon=gate;
+    roadSlab(0,4,5,-12.5,2.8,0x8a6b48,1);
+    roadSlab(0,4,-6.5,1,1.2,0x5d4c36,.55); roadSlab(0,4,6.5,-1,1.2,0x5d4c36,.55);
     [[0,-14,3.2],[-9.5,5,3],[9.5,5.5,3],[-11,-3,3.2],[11,-3.5,3.2],[-8.5,-11,2.6],[8.5,-11.5,2.6]]
       .forEach(function(o){ addObstacle(o[0],o[1],o[2]); });
   }else if(S.walk==="choice"){
@@ -1697,7 +1847,7 @@ function buildWalkObjects(){
     CHUNKGATES.forEach(function(o){
       var g=buildGate(o); G.scene.add(g); G.walkObjs.push(g); o.grp=g;
     });
-    if(c) buildChunkLife(c);
+    if(c){ buildRoads(c); buildChunkLife(c); }
     if(c&&c.kind==="waytown"){
       [["waykeeper",0,-5.5],["wayshop",-5,-3.4],["wayhealer",5.5,-2.4]].forEach(function(n){
         var p=buildPerson(n[0]); p.position.set(n[1],0,n[2]);
@@ -1724,6 +1874,18 @@ function buildWalkObjects(){
   }
   if(S.walk==="town"){
     buildTownUpgrades();
+    if(S.bossChoice){
+      var coreCol=S.bossChoice==="forge"?0xff7a1a:0x4da3ff;
+      var corePos=S.bossChoice==="forge"?[-8.6,7.8,-1]:[0,13.5,-14];
+      var core=new THREE.Mesh(new THREE.SphereGeometry(.55,16,12),new THREE.MeshBasicMaterial({color:coreCol}));
+      core.position.set(corePos[0],corePos[1],corePos[2]); G.scene.add(core); G.walkObjs.push(core);
+      var cpt=new THREE.PointLight(coreCol,26,22,1.6); cpt.position.copy(core.position);
+      G.scene.add(cpt); G.walkObjs.push(cpt);
+      for(var ci3=0;ci3<8;ci3++){
+        var lamp3=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),new THREE.MeshBasicMaterial({color:coreCol}));
+        lamp3.position.set(-7+ci3*2,3.1,-4+((ci3%2)*7)); G.scene.add(lamp3); G.walkObjs.push(lamp3);
+      }
+    }
     /* every return, Emberwick has done something with the time */
     var tc=S.townChanges||0;
     if(tc>=1) for(var b=0;b<7;b++){
@@ -1774,15 +1936,96 @@ function gateHtml(){
     GATESET.options.map(function(o){ return "<span>"+o.label+(o.sub?" · "+o.sub:"")+"</span>"; }).join("")+
     '</div></div></div>';
 }
+/* Light grounding, Kene-approved: the glowing frame and label stay —
+   exits must be easy to spot — but each one now stands in something
+   real. Fence and road at the town gate, a deck under a bridge,
+   broken barricades and scorch where it is dangerous, a steel door
+   at the station, trail, signpost and lantern everywhere else. */
+function gateGrounding(g,o,col){
+  var label=String(o.label||""), wood=mat(0x4a3826,.95), dark=mat(0x2c2117,.95);
+  var lantern=function(x,z){
+    g.add(mesh(new THREE.CylinderGeometry(.05,.07,2.2,6),dark,x,1.1,z));
+    var bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),
+      new THREE.MeshBasicMaterial({color:0xffc08a}));
+    bulb.position.set(x,2.3,z); g.add(bulb);
+    g.add(mesh(new THREE.ConeGeometry(.3,.24,6),dark,x,2.56,z));
+  };
+  var fence=function(side,n){
+    for(var i=0;i<n;i++){
+      var x=side*(1.7+i*1.05);
+      g.add(mesh(new THREE.BoxGeometry(.13,1.15,.13),wood,x,.57,0));
+    }
+    [.55,.98].forEach(function(y){
+      g.add(mesh(new THREE.BoxGeometry(n*1.05,.09,.06),wood,side*(1.7+(n-1)*.525),y,0));
+    });
+  };
+  if(/Emberwick|town gate|East gate|Mara first/i.test(label+" "+(o.sub||""))){
+    fence(-1,4); fence(1,4); lantern(-1.7,1.2); lantern(1.7,1.2);
+    g.add(mesh(new THREE.BoxGeometry(3,.09,7.5),mat(0x9a7a52,1),0,.045,0));  /* the road home */
+  }else if(/bridge/i.test(label)&&!/broken/i.test(label)){
+    for(var i=0;i<9;i++)                       /* a real deck under the frame */
+      g.add(mesh(new THREE.BoxGeometry(2.5,.09,.52),i%2?wood:mat(0x6b5136,.95),0,.12,-2.6+i*.65));
+    [-1.28,1.28].forEach(function(x){
+      g.add(mesh(new THREE.BoxGeometry(.09,.09,5.6),wood,x,1.0,0));
+      [-2.4,0,2.4].forEach(function(z){ g.add(mesh(new THREE.BoxGeometry(.11,1.0,.11),wood,x,.55,z)); });
+    });
+    lantern(-1.7,2.2);
+  }else if(/broken|ledge/i.test(label)){
+    for(var j=0;j<4;j++){
+      var p1=mesh(new THREE.BoxGeometry(2.4,.09,.5),wood,0,.12+j*.05,1.2+j*.6);
+      p1.rotation.z=(j-1.5)*.05; g.add(p1);
+      var p2=mesh(new THREE.BoxGeometry(2.2,.09,.5),dark,.2,.1,-1.6-j*.6);
+      p2.rotation.x=.12; p2.rotation.z=-.08; g.add(p2);
+    }
+    [-1.6,1.5].forEach(function(x,i){
+      var r=mesh(new THREE.DodecahedronGeometry(.62,0),mat(0x55606e,.95),x,.3,i?-.8:.7);
+      r.rotation.set(.4,i*2,.2); g.add(r);
+    });
+  }else if(/rapids|ambush|den|hazard|cave|thicket/i.test(label)){
+    var scorch=new THREE.Mesh(new THREE.CircleGeometry(2.1,18),
+      new THREE.MeshBasicMaterial({color:0x14100c,transparent:true,opacity:.78,depthWrite:false}));
+    scorch.rotation.x=-Math.PI/2; scorch.position.y=.09; g.add(scorch);
+    [-1,1].forEach(function(side){              /* barricades, already broken */
+      for(var i=0;i<3;i++){
+        var plank=mesh(new THREE.BoxGeometry(.14,1.5-i*.28,.3),i%2?dark:wood,
+          side*(1.65+i*.42),.6-i*.1,(i-1)*.35);
+        plank.rotation.z=side*(.18+i*.16); plank.rotation.y=(i-1)*.3; g.add(plank);
+      }
+      var spike=mesh(new THREE.ConeGeometry(.09,.9,5),dark,side*1.9,.35,1.1);
+      spike.rotation.x=.7; g.add(spike);
+    });
+  }else if(/station|cart|cache/i.test(label)){
+    var steel=mat(0x3d4a58,.55,.65);             /* industrial door, slid open */
+    [-1.55,1.55].forEach(function(x){
+      g.add(mesh(new THREE.BoxGeometry(.85,3.1,.14),steel,x,1.55,-.12));
+      g.add(mesh(new THREE.BoxGeometry(.85,.18,.18),mat(0xff7a1a,.6,.3),x,2.5,-.12));
+      g.add(mesh(new THREE.BoxGeometry(.7,.1,.16),dark,x,1.1,-.12));
+    });
+    g.add(mesh(new THREE.BoxGeometry(3.9,.22,.2),steel,0,3.2,-.12));
+    var lamp=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),
+      new THREE.MeshBasicMaterial({color:0x4da3ff}));
+    lamp.position.set(0,3.2,.12); g.add(lamp);
+  }else{
+    fence(-1,2); fence(1,2);                     /* a gap in the fence, on the trail */
+    lantern(1.7,1.1);
+    g.add(mesh(new THREE.BoxGeometry(.1,1.7,.1),wood,-1.75,.85,1.0));   /* signpost */
+    var board=mesh(new THREE.BoxGeometry(.95,.3,.07),mat(0x6b5136,.95),-1.45,1.55,1.0);
+    board.rotation.y=-.35; g.add(board);
+  }
+}
 function buildGate(o){
   var g=new THREE.Group(); g.position.set(o.x,0,o.z); g.rotation.y=o.rot||0;
   var col=o.disabled?0x55606e:(o.color||0xff8a2a);
+  g.add(mesh(new THREE.BoxGeometry(2.3,.07,4.6),mat(0x8a6b48,1),0,.035,0));   /* worn trail through it */
+  [-1.3,1.3].forEach(function(x){ g.add(mesh(new THREE.BoxGeometry(.34,.22,.5),mat(0x5f666c,.95),x,.11,1.5));
+    g.add(mesh(new THREE.BoxGeometry(.3,.18,.44),mat(0x55606e,.95),x,.09,-1.5)); });
   [-1.05,1.05].forEach(function(x){
     g.add(mesh(new THREE.BoxGeometry(.22,3.4,.22),mat(0x3a2c20,.9),x,1.7,0));
     var orb=new THREE.Mesh(new THREE.SphereGeometry(.15,12,10),new THREE.MeshBasicMaterial({color:col}));
     orb.position.set(x,3.55,0); g.add(orb);
   });
   g.add(mesh(new THREE.BoxGeometry(2.5,.24,.24),mat(0x3a2c20,.9),0,3.42,0));
+  gateGrounding(g,o,col);
   var veil=new THREE.Mesh(new THREE.PlaneGeometry(1.9,3.2),
     new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:o.disabled?.08:.28,side:THREE.DoubleSide,depthWrite:false}));
   veil.position.y=1.65; g.add(veil); g.userData.veil=veil;
@@ -1870,8 +2113,61 @@ function buildLandmark(c){
     }
   }
   var nm=nameSprite(c.landmark,"#aebbd2"); nm.position.y=9.5; nm.scale.set(3.4,.8,1); g.add(nm);
+  g.scale.set(1.18,1.6,1.18);   /* silhouettes you navigate by, over the trees */
   return g;
 }
+/* Roads you can follow: the main route is a real road from the chunk's
+   heart to its exits, side chunks get a faint trail. Signs only say
+   danger or loot when you have been there or heard the rumor. */
+function roadSlab(x1,z1,x2,z2,w,color,op){
+  var dx=x2-x1,dz=z2-z1,L=Math.hypot(dx,dz);
+  var m=new THREE.Mesh(new THREE.BoxGeometry(w,.06,L),
+    new THREE.MeshStandardMaterial({color:color,roughness:1,transparent:op<1,opacity:op}));
+  m.position.set((x1+x2)/2,.03,(z1+z2)/2); m.rotation.y=Math.atan2(dx,dz);
+  m.receiveShadow=true; G.scene.add(m); G.walkObjs.push(m); return m;
+}
+function buildRoads(c){
+  CHUNKGATES.forEach(function(o){
+    var main=!o.dest||o.dest.main||/bridge|Emberwick/i.test(o.label);
+    roadSlab(0,0,o.x,o.z,main?2.6:1.3,main?0x8a6b48:0x5d4c36,main?1:.55);
+    if(main) for(var i=1;i<6;i++){          /* wheel ruts */
+      var t=i/6, x=o.x*t, z=o.z*t;
+      var stone=mesh(new THREE.DodecahedronGeometry(.14,0),mat(0x6e6252,1),
+        x+(o.z?1.5:0),.07,z+(o.x?1.5:0));
+      G.scene.add(stone); G.walkObjs.push(stone);
+    }
+    var d=o.dest;
+    if(d&&(S.seenChunks[d.x+","+d.y]||S.rumors[d.x+","+d.y])){
+      var danger=/ambush|hazard|cave|thicket|caveroad|bellroad/.test(d.kind);
+      var loot=/cache|shrine|shop/.test(d.kind);
+      if(danger||loot){
+        var sign=nameSprite(danger?"! danger":"◉ loot",danger?"#ffb59a":"#7fb8ff");
+        sign.position.set(o.x*.86,2.2,o.z*.86); sign.scale.set(1.7,.42,1);
+        G.scene.add(sign); G.walkObjs.push(sign);
+        var post=mesh(new THREE.BoxGeometry(.09,2.0,.09),mat(0x4a3826,.95),o.x*.86,1.0,o.z*.86);
+        G.scene.add(post); G.walkObjs.push(post);
+      }
+    }
+  });
+  if(c.kind==="ambush"&&!chunkDone(c)){   /* tracks, ambushes only */
+    var r=mulberry32(S.seed*131+c.x*17+c.y*7);
+    for(var i=0;i<16;i++){
+      var t=i/15, px=-9+t*15+Math.sin(t*7)*2, pz=7-t*11+(i%2?.35:-.35);
+      var paw=new THREE.Mesh(new THREE.CircleGeometry(.17,8),
+        new THREE.MeshBasicMaterial({color:0x1c140d,transparent:true,opacity:.8,depthWrite:false}));
+      paw.rotation.x=-Math.PI/2; paw.position.set(px,.075,pz);
+      G.scene.add(paw); G.walkObjs.push(paw);
+    }
+    [[-3,2],[4,-6]].forEach(function(q){
+      var sc=new THREE.Mesh(new THREE.CircleGeometry(1.5+r(),16),
+        new THREE.MeshBasicMaterial({color:0x14100c,transparent:true,opacity:.7,depthWrite:false}));
+      sc.rotation.x=-Math.PI/2; sc.position.set(q[0],.07,q[1]);
+      G.scene.add(sc); G.walkObjs.push(sc);
+    });
+  }
+}
+var TOWN_GATE_OPEN=false;
+function townNight(){ return S.stage===2||S.stage===3; }  /* grid dead, cave road: Emberwick bars the gate after dark */
 function buildChunkLife(c){
   if(c.x===2||c.x===3){   /* the river: safe bridge, rapids, or a broken span */
     var rx=c.x===2?15.8:-15.8;
@@ -1891,6 +2187,21 @@ function buildChunkLife(c){
         var rail=mesh(new THREE.BoxGeometry(4.8,.1,.1),mat(0x4a3120,.95),rx,1.05,z);
         G.scene.add(rail); G.walkObjs.push(rail);
       });
+      if(crossing==="rapids"&&S.rapidsCleared){  /* the fight is still on it */
+        for(var si=0;si<4;si++){
+          var burn=new THREE.Mesh(new THREE.CircleGeometry(.55,10),
+            new THREE.MeshBasicMaterial({color:0x14100c,transparent:true,opacity:.85,depthWrite:false}));
+          burn.rotation.x=-Math.PI/2; burn.position.set(rx-1.6+si*1.05,.36,(si%2?.6:-.6));
+          G.scene.add(burn); G.walkObjs.push(burn);
+          var patch=mesh(new THREE.BoxGeometry(.7,.07,2.2),mat(0xa97c4c,.95),rx-1.2+si*.85,.37,0);
+          G.scene.add(patch); G.walkObjs.push(patch);
+        }
+        var flag2=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.6),
+          new THREE.MeshBasicMaterial({color:0xff7a1a,side:THREE.DoubleSide}));
+        flag2.position.set(rx,2.4,1.35); G.scene.add(flag2); G.walkObjs.push(flag2);
+        var fp=mesh(new THREE.CylinderGeometry(.04,.05,2.6,6),mat(0x2c2117,.95),rx-.6,1.3,1.35);
+        G.scene.add(fp); G.walkObjs.push(fp);
+      }
     }else if(crossing==="rapids"){
       [[-1.7,-.8],[0,.7],[1.7,-.5],[-.6,1.4],[.9,-1.5]].forEach(function(q,j){
         var rock=mesh(new THREE.DodecahedronGeometry(.62+j*.07,0),mat(0x5f666c,1),rx+q[0],.32,q[1]);
@@ -1961,6 +2272,7 @@ function buildChunkLife(c){
     if(c.weather==="low mist"){ G.scene.fog.near=7; G.scene.fog.far=42; }
     else if(c.weather==="thin rain"){ G.scene.fog.near=14; G.scene.fog.far=70; }
     else if(c.weather==="amber haze"){ G.scene.fog.near=18; G.scene.fog.far=85; }
+    else { G.scene.fog.near=40; G.scene.fog.far=145; }
   }
   var dim={dawn:.85,day:1.1,dusk:.78,night:.5}[c.time]||1;
   G.scene.traverse(function(o){ if(o.isDirectionalLight||o.isHemisphereLight){ if(o.userData.base===undefined)o.userData.base=o.intensity; o.intensity=o.userData.base*dim; } });
@@ -2005,25 +2317,46 @@ function buildChunkLife(c){
     });
   }
 }
+function showContracts(){
+  S.panel='<div class="panel floatpanel"><div class="sub">Emberwick · contract board</div>'+
+    '<h2>Work, if you want it</h2><p>Two at most. Paid the moment it is done, wherever you are.</p>'+
+    Object.keys(CONTRACTS).map(function(k){
+      var c=CONTRACTS[k], taken=k in S.contracts;
+      return '<div class="shoprow"><div class="body"><b>'+c.label+'</b><span>◉ '+c.pay+
+        (taken?" · in progress":"")+'</span></div>'+
+        '<button class="btn" data-act="contract" data-v="'+k+'" '+
+        (taken||Object.keys(S.contracts).length>=2?"disabled":"")+'>'+(taken?"Taken":"Take it")+'</button></div>';
+    }).join("")+
+    '<div class="row"><span class="sp"></span><button class="btn primary" data-act="closepanel">Back to town</button></div></div>';
+  render();
+}
 function walkPoints(){
   if(S.walk==="choice") return [];
   if(S.walk==="town"){
     var pts=Object.keys(NPCS).map(function(id){
       var live=G.walkNpcs&&G.walkNpcs[id];
-      return {id:id,x:live?live.position.x:NPCS[id].x,z:live?live.position.z:NPCS[id].z,r:3.2,label:"Talk to "+PEOPLE[id].name,
+      return {id:id,x:live?live.position.x:NPCS[id].x,z:live?live.position.z:NPCS[id].z,r:4.6,label:"Talk to "+PEOPLE[id].name,
         sub:PEOPLE[id].role,fn:function(){ talk(id); }};
     });
-    pts.push({id:"gate",x:5,z:-12.5,r:2.6,
-      label:S.stage===0?"Mara first":"East gate →",
-      sub:S.stage===0?"under the tower":"the seeded wilds",
-      fn:function(){ if(S.stage>0) transition("The wilds","East of Emberwick","",function(){ enterWilds(); }); }});
+    pts.push({id:"board",x:2.5,z:6,r:3.2,label:"Contract board",
+      sub:Object.keys(S.contracts).length+" of 2 taken",fn:showContracts});
+    var barred=townNight()&&!TOWN_GATE_OPEN&&S.stage>0;
+    pts.push({id:"gate",x:5,z:-12.5,r:3.4,
+      label:S.stage===0?"Mara first":barred?"Pull the gate lever":"East gate →",
+      sub:S.stage===0?"under the tower":barred?"barred for the night, never locked to you":"the seeded wilds",
+      fn:function(){
+        if(S.stage===0) return;
+        if(barred){ TOWN_GATE_OPEN=true; sfx("clang"); buildWalkObjects(); render();
+          toast("The bars grind up. Emberwick trusts you with the lever."); return; }
+        transition("The wilds","East of Emberwick","",function(){ enterWilds(); });
+      }});
     return pts;
   }
   var c=chunkCell(S.chunkX,S.chunkY);
   if(c&&c.kind==="waytown"){
     return [["waykeeper",0,-5.5],["wayshop",-5,-3.4],["wayhealer",5.5,-2.4]].map(function(n){
       var live=G.walkNpcs&&G.walkNpcs[n[0]];
-      return {id:n[0],x:live?live.position.x:n[1],z:live?live.position.z:n[2],r:3.2,label:"Talk to "+PEOPLE[n[0]].name,
+      return {id:n[0],x:live?live.position.x:n[1],z:live?live.position.z:n[2],r:4.6,label:"Talk to "+PEOPLE[n[0]].name,
         sub:PEOPLE[n[0]].role,fn:function(){ talk(n[0]); }};
     });
   }
@@ -2032,7 +2365,7 @@ function walkPoints(){
     thicket:"Enter the Thicket",caveroad:"Fight the gunners",cave:"Enter Hollow Cave",
     cache:"Open the loot",shrine:"Patch up at the station",ambush:"Clear the den",
     hazard:"Grab the hazard loot"}[c.kind]||c.name;
-  return [{id:"content",x:0,z:-2,r:3.2,label:verb,sub:c.name,fn:function(){ chunkContent(c); }}];
+  return [{id:"content",x:0,z:-2,r:4.2,label:verb,sub:c.name,fn:function(){ chunkContent(c); }}];
 }
 function chunkContent(c){
   if(c.main){
@@ -2044,7 +2377,11 @@ function chunkContent(c){
   if(c.kind==="cache"){
     S.chunkDone[key]=true;
     var r=mulberry32(S.seed*31+c.x*7+c.y)();
-    if(r<.5){ S.coins+=4; toast("Cache · ◉ +4"); } else { S.tonic++; toast("Cache · tonic +1"); }
+    S.caches++;
+    var cmod=S.caches%2===0?grantMod():"";
+    if(cmod) toast("Weapon mod · "+cmod);
+    else if(r<.5){ var nc=c.time==="night"?8:4; S.coins+=nc; toast("Cache · ◉ +"+nc+(c.time==="night"?" · night loot":"")); } else { S.tonic++; toast("Cache · tonic +1"); }
+    checkContracts();
     sfx("ability"); buildWalkObjects(); render();
   }else if(c.kind==="hazard"){
     S.chunkDone[key]=true; S.coins+=8; S.tonic++; sfx("ability");
@@ -2106,6 +2443,7 @@ function updateWalk(dt){
   var m=frozen?{f:0,s:0,mag:0}:moveInput();
   var fx=Math.sin(P.yaw), fz=-Math.cos(P.yaw), rx=Math.cos(P.yaw), rz=Math.sin(P.yaw);
   var speed=(XR.presenting?5.4:7.4)*(P.dashJumping&&P.y>0?.42:1);
+  var px0=P.x, pz0=P.z;
   P.x+=(fx*m.f+rx*m.s)*speed*dt; P.z+=(fz*m.f+rz*m.s)*speed*dt;
   if(P.dash>0){ P.dash-=dt; P.x+=P.dashX*17*dt; P.z+=P.dashZ*17*dt; }
   P.x+=P.vx*dt; P.z+=P.vz*dt;
@@ -2162,6 +2500,8 @@ function updateWalk(dt){
       });
     }
   });
+  if(dt>0){ P.velX=lerp(P.velX||0,(P.x-px0)/dt,.5); P.velZ=lerp(P.velZ||0,(P.z-pz0)/dt,.5); }
+  if(dt>0){ P.velX=lerp(P.velX||0,(P.x-px0)/dt,.5); P.velZ=lerp(P.velZ||0,(P.z-pz0)/dt,.5); }
   P.moving=lerp(P.moving,m.mag,Math.min(1,dt*10));
   P.bob+=dt*(5+m.mag*7)*m.mag;
   if(m.mag>.3&&P.y<=0){ P.stepT=(P.stepT||0)-dt;
@@ -2207,20 +2547,28 @@ function updateWalk(dt){
     for(var gi=0;gi<GATESET.options.length;gi++){
       var o=GATESET.options[gi];
       if(o.grp&&o.grp.userData.veil) o.grp.userData.veil.material.opacity=o.disabled?.08:.22+Math.sin(clock*4+gi)*.1;
-      if(!o.disabled&&Math.hypot(P.x-o.x,P.z-o.z)<1.25){ gateCd=1.2; o.fn(); break; }
+      var od=Math.hypot(P.x-o.x,P.z-o.z);
+      if(o.armed===undefined) o.armed=od>2.4;
+      if(od>2.4) o.armed=true;
+      if(!o.disabled&&o.armed&&od<1.25){ o.armed=false; gateCd=1.2; o.fn(); break; }
     }
   }
   if((S.walk==="chunk"||S.walk==="town")&&gateCd<=0&&!frozen){
     for(var ci=0;ci<CHUNKGATES.length;ci++){
       var cg=CHUNKGATES[ci];
-      if(!cg.disabled&&Math.hypot(P.x-cg.x,P.z-cg.z)<1.6){ gateCd=1.4; cg.fn(); break; }
+      var cgd=Math.hypot(P.x-cg.x,P.z-cg.z);
+      if(cg.armed===undefined) cg.armed=cgd>2.8;
+      if(cgd>2.8) cg.armed=true;
+      if(!cg.disabled&&cg.armed&&cgd<1.6){ cg.armed=false; gateCd=1.4; cg.fn(); break; }
     }
   }
   var pr=$("walkPrompt");
   if(pr){
     var p2=(frozen||S.dialog)?null:nearWalkPoint();
     if(p2){ pr.hidden=false;
-      var html=p2.label+" <small>· "+p2.sub+"</small>";
+      var badge=INPUT_MODE==="pad"?'<span class="padkey">'+padLabel(0)+'</span>'
+        :INPUT_MODE==="keys"?'<span class="padkey blue">E</span>':"";
+      var html=badge+p2.label+" <small>· "+p2.sub+"</small>";
       if(pr.innerHTML!==html) pr.innerHTML=html;
     }else pr.hidden=true;
   }
@@ -2270,7 +2618,7 @@ function beginGuard(){
 function endGuard(){ IN.guard=false; }
 function doSwat(){
   var f=S.fight; if(!f||!f.live||paused||weaponDef().id!=="shield"||P.swatCd>0) return;
-  P.swat=.34; P.swatCd=.62; S.swing=1; sfx("swat");
+  P.swat=.34; P.swatCd=S.mods.swat?.34:.62; S.swing=1; sfx("swat");
 }
 function xrCtl(hand){
   var found=null;
@@ -2314,8 +2662,8 @@ function addCombo(n,note){
   f.combo+=n; f.comboT=4.5; f.bestCombo=Math.max(f.bestCombo,f.combo);
   f.score+=n*10*(1+Math.floor(f.combo/8));
   if(note) f.comboNote=note;
-  if(Math.floor(f.combo/10)>f.healMark){
-    f.healMark=Math.floor(f.combo/10);
+  if(Math.floor(f.combo/diffDef().comboHeal)>f.healMark){
+    f.healMark=Math.floor(f.combo/diffDef().comboHeal);
     if(S.hp<S.maxhp){ S.hp++; f.comboNote="combo · +1 health";
       var c=$("hpchip"); if(c) c.textContent="♥ "+S.hp+"/"+S.maxhp; }
   }
@@ -2378,7 +2726,7 @@ function arenaDef(key){
     bellroad:{name:"Ash Road",loc:"road",bounds:15,sub:"Ambush · 3 waves",
       waves:W.bellroad,label:"Ash Road",hint:"Hounds move you, gunners fill the air",
       text:total("bellroad")+" in three waves. Fans have a lane missing — take it.",
-      chips:[total("bellroad")+" enemies · 3 waves","Fans of blue orbs","Clearing a wave: +2 health"]},
+      chips:[total("bellroad")+" enemies · 3 waves","Fans of blue orbs",diffDef().heal?"Clearing a wave: +"+diffDef().heal+" health":"No wave healing on Hard"]},
     thicket:{name:"The Thicket",loc:"thicket",bounds:15,sub:"Wave arena · the shield",
       waves:W.thicket,label:"The Thicket",hint:"Orange shield? Dash around it — the front is a wall",
       text:total("thicket")+" in four waves. Shields are walls — circle, dash-jump, hit the glowing back.",
@@ -2422,7 +2770,7 @@ function foeStats(type){
        : type==="shade" ?{hp:7, speed:3.7,range:8.5,dmg:1,rate:2.25,cy:1.2,rad:.74,turn:2.4,role:"Shooter"}
        :                  {hp:6, speed:4.9,range:3.0,dmg:1,rate:1.0,cy:.95,rad:.84,turn:4.8,role:"Rusher"};
 }
-function spawnEnemy(type,x,z,passive){
+function spawnEnemy(type,x,z,passive,plain){
   var f=S.fight, st=foeStats(type), d=diffDef();
   var hp=Math.max(2,Math.round(st.hp*(passive?1:d.hp)));
   var e={type:type,x:x,z:z,hp:hp,max:hp,st:st,passive:!!passive,
@@ -2432,7 +2780,20 @@ function spawnEnemy(type,x,z,passive){
     add1:false,add2:false,strafe:f.r()<.5?-1:1,
     yaw:Math.atan2(P.x-x,P.z-z)};
   collide(e,.6,f.def.bounds+1.2);
+  if(!plain&&!passive&&!f.tutorial&&type!=="warden"&&f.wave>=2&&f.r()<d.elite){
+    e.elite=["faster","armored","splitting"][Math.floor(f.r()*3)];
+    if(e.elite==="faster"){ e.speed*=1.32; e.st=Object.assign({},st,{rate:st.rate*.75}); }
+    if(e.elite==="armored"){ e.hp=e.max=Math.round(e.hp*1.6); }
+  }
   e.mesh=buildEnemy(type); e.mesh.position.set(e.x,0,e.z); e.mesh.rotation.y=e.yaw;
+  if(e.elite){
+    e.mesh.scale.setScalar(e.elite==="armored"?1.18:1.08);
+    var crown=new THREE.Mesh(new THREE.TorusGeometry(.55,.05,8,22),
+      new THREE.MeshBasicMaterial({color:e.elite==="faster"?0xff7a1a:e.elite==="armored"?0xa9c2d8:0x8fd6b4,depthWrite:false}));
+    crown.rotation.x=Math.PI/2; crown.position.y=2.35; e.mesh.add(crown);
+    var en=nameSprite(e.elite.toUpperCase(),e.elite==="faster"?"#ffc08a":e.elite==="armored"?"#d9ecff":"#8fd6b4");
+    en.position.y=2.85; en.scale.set(1.5,.38,1); e.mesh.add(en);
+  }
   G.scene.add(e.mesh); updateHpBar(e);
   f.enemies.push(e); return e;
 }
@@ -2450,7 +2811,8 @@ function startFight(){
     r:mulberry32(S.seed*31+S.tile*977+13),label:def.label,sub:def.hint,
     cool:{fire:0,flash:0,dash:0,double:0},def:def,waveWait:0,
     combo:0,bestCombo:0,comboT:0,comboNote:"",score:0,slow:0,slowCd:0,healMark:0,
-    camp:{x:0,z:0,t:0,cd:4,strike:null,spawns:0},hazards:[],endless:S.arena==="endless"};
+    camp:{x:0,z:0,t:0,cd:4,strike:null,spawns:0},hazards:[],endless:S.arena==="endless",
+    healT:0,rushCd:5,night:!!(chunkCell(S.chunkX,S.chunkY)&&chunkCell(S.chunkX,S.chunkY).time==="night"&&S.arena!=="tutorial"&&S.arena!=="endless")};
   P.jumps=0; paused=false;
   buildHazards();
   nextWave(); render(); sfx("horn");
@@ -2498,7 +2860,16 @@ function endlessWave(n){
 }
 function nextWave(){
   var f=S.fight, def=f.def; f.wave++;
-  var types=f.endless?endlessWave(f.wave):(def.waves[f.wave-1]||[]);
+  var types=(f.endless?endlessWave(f.wave):(def.waves[f.wave-1]||[])).slice();
+  if(!f.tutorial&&!f.endless&&types.length){
+    for(var xi=0;xi<diffDef().extra&&types.length<10;xi++) types.push(xi%2?"shade":"hound");
+    /* shields come in pairs now — they still turn like doors, so the
+       dash flank and the Second Step are the answer, not more damage */
+    if(types.filter(function(t){return t==="guard";}).length===1&&
+       (SET.difficulty==="hard"||f.wave>=3)&&types.length<diffDef().cap) types.push("guard");
+    types=types.slice(0,Math.max(1,diffDef().cap-f.enemies.length));
+  }
+  f.waveStart=types.length; f.reinforced=false;
   var pts=spawnPoints(types.length,def,f.r);
   types.forEach(function(type,i){
     var e=spawnEnemy(type,pts[i].x,pts[i].z,false);
@@ -2613,7 +2984,7 @@ function damageEnemy(e,dmg,o,opt){
     return "shielded";
   }
   var wp=opt.plain?{mult:1,label:""}:weakPoint(e,o);
-  dmg=Math.max(1,Math.round(dmg*wp.mult));
+  dmg=Math.max(1,Math.round(dmg*wp.mult)-(e.elite==="armored"&&!wp.label?1:0));
   e.hp-=dmg; e.hurt=.2; S.hitmark=.2; sfx(wp.label?"weak":"hit");
   damageNumber(e,wp.label?dmg+" "+wp.label:dmg,false);
   if(wp.label) addCombo(1,wp.label.toLowerCase());
@@ -2627,12 +2998,40 @@ function damageEnemy(e,dmg,o,opt){
     G.scene.remove(e.mesh);
     var i=f.enemies.indexOf(e); if(i>-1) f.enemies.splice(i,1);
     f.kills++; sfx("down");
+    if(!XR.presenting&&!reducedMotion()){ f.hitstop=e.type==="warden"?.12:.045; S.kick=Math.max(S.kick||0,1.2); }
     f.cool.dash=0;                       /* a kill gives the dash back */
     addCombo(e.type==="warden"?6:e.type==="guard"?3:2,opt.bypass?"baited into the hazard":"kill · dash back");
+    if(e.elite==="splitting"&&f.enemies.length<diffDef().cap){
+      [-1.2,1.2].forEach(function(off){
+        var pup=spawnEnemy("hound",e.x+off,e.z+off*.5,false,true);
+        pup.elite=null; pup.hp=pup.max=3; pup.mesh.scale.setScalar(.72); updateHpBar(pup);
+      });
+      f.comboNote="it split!";
+    }
     if(f.tutorial) tutorialEvent("down",e);
     return "down";
   }
   return "hit";
+}
+var MODS={rapid:"Rapid sear · fire 15% faster",heavy:"Heavy slugs · +1 damage",
+  swat:"Bulwark coils · swat recharges fast",lantern:"Bright filament · lantern sooner"};
+var CONTRACTS={den:{label:"Clear a wild den",pay:8,now:function(){return S.densCleared;}},
+  night:{label:"Win a fight at night",pay:10,now:function(){return S.nightWins;}},
+  loot:{label:"Open two caches",pay:7,need:2,now:function(){return S.caches;}}};
+function checkContracts(){
+  Object.keys(S.contracts).forEach(function(k){
+    var c=CONTRACTS[k]; if(!c) return;
+    if(c.now()-S.contracts[k]>=(c.need||1)){
+      delete S.contracts[k]; S.coins+=c.pay;
+      setTimeout(function(){ toast("Contract paid · "+c.label+" · ◉ +"+c.pay); },600);
+    }
+  });
+}
+function grantMod(){
+  var left=Object.keys(MODS).filter(function(k){ return !S.mods[k]; });
+  if(!left.length) return "";
+  var k=left[(S.seed+Object.keys(S.mods).length*3+S.densCleared+S.caches)%left.length];
+  S.mods[k]=true; return MODS[k];
 }
 function fire(){
   var f=S.fight; if(!f||!f.live||f.cool.fire>0||paused) return false;
@@ -2641,7 +3040,7 @@ function fire(){
      hands, and both can work at once — that is the point of VR. */
   if(w.id==="shield"&&IN.guard&&!XR.presenting) return false;
   var steadied=isSteadied();
-  f.cool.fire=w.rate*(S.blade>1?.88:1); S.swing=1; S.kick=w.id==="rifle"?1.6:w.id==="twin"?.45:1;
+  f.cool.fire=w.rate*(S.blade>1?.88:1)*(S.mods.rapid?.85:1); S.swing=1; S.kick=w.id==="rifle"?1.6:w.id==="twin"?.45:1;
   sfx(w.id==="rifle"?"rifle":w.id==="twin"?"twin":"shot");
   var r=shotRay(), o=r.o, d=r.d;
   var spread=w.spread;
@@ -2665,7 +3064,7 @@ function fire(){
               :{x:o.x+d.x*36,y:Math.max(.1,o.y+d.y*36),z:o.z+d.z*36};
   spawnTracer(o,end,!!last,w.id);
   if(!hits.length) return false;
-  var dmg=w.dmg+(S.blade>1?(w.id==="rifle"?2:w.id==="shield"?1:0):0);
+  var dmg=w.dmg+(S.blade>1?(w.id==="rifle"?2:w.id==="shield"?1:0):0)+(S.mods.heavy?1:0);
   var any=false;
   for(var i=0;i<hits.length;i++){
     var res=damageEnemy(hits[i].e,dmg,o);
@@ -2683,8 +3082,9 @@ function hurtPlayer(raw,fromX,fromZ){
   S.hp-=dmg;
   /* a beat of grace after any hit, so a dense pattern costs you a hit,
      never your whole bar in one frame. Finn's rivets stretch it. */
-  P.invuln=S.finnChoice==="coat"?.8:.55;
-  if(f.combo>0) f.comboNote="combo lost";
+  P.invuln=diffDef().invuln+(S.finnChoice==="coat"?.22:0);
+  if(f.healT>0){ f.healT=0; f.comboNote="heal spilled!"; }
+  else if(f.combo>0) f.comboNote="combo lost";
   f.combo=0; f.comboT=0; f.healMark=0;
   S.shake=reducedMotion()?0:.42*SET.shake;
   sfx("hurt");
@@ -2695,7 +3095,7 @@ function hurtPlayer(raw,fromX,fromZ){
 }
 function doFlash(){
   var f=S.fight; if(!f||!f.live||f.cool.flash>0||!S.lantern||paused) return;
-  f.cool.flash=S.oil?3.8:5.5; S.flash=1; sfx("flash");
+  f.cool.flash=(S.oil?3.8:5.5)*(S.mods.lantern?.65:1); S.flash=1; sfx("flash");
   f.enemies.forEach(function(e){
     var d=Math.hypot(e.x-P.x,e.z-P.z);
     if(d<11&&!e.passive){ e.stun=2.0; e.windup=0; e.cast=0; e.burst=0; e.spiral=0; e.lungeT=0;
@@ -2753,14 +3153,16 @@ function checkWave(){
   var f=S.fight; if(!f||f.enemies.length) return;
   if(f.endless||f.wave<f.def.waves.length){
     clearProjectiles();                     /* the pattern dies with the wave */
-    S.hp=clamp(S.hp+2,0,S.maxhp);
+    S.hp=clamp(S.hp+diffDef().heal,0,S.maxhp);
     var c=$("hpchip"); if(c) c.textContent="♥ "+S.hp+"/"+S.maxhp;
     f.waveWait=1.6; sfx("ability");
-    if(f.endless&&(f.wave+1)%3===0) S.tonic++;
-    waveBanner("Wave "+(f.wave+1),f.endless&&((f.wave+1)%5===0)?"the Warden":f.endless&&((f.wave+1)%3===0)?"+2 health · tonic":"+2 health · here they come");
+    if(f.endless&&(f.wave+1)%(SET.difficulty==="hard"?5:3)===0) S.tonic++;
+    waveBanner("Wave "+(f.wave+1),f.endless&&((f.wave+1)%5===0)?"the Warden":
+      (diffDef().heal?"+"+diffDef().heal+" health · ":"")+"here they come");
     updateArenaHud(true); return;
   }
   f.live=false; IN.firing=false; S.cleared[S.arena]=true; S.mode="narrative"; sfx("win");
+  if(f.night){ S.coins+=4; S.nightWins++; }   /* night pays better */
   var styleLine="Best combo ×"+f.bestCombo+(styleRank(f.bestCombo)?" "+styleRank(f.bestCombo):"")+" · score "+f.score;
   if(document.pointerLockElement) document.exitPointerLock();
   if(S.arena==="bellroad"){
@@ -2799,17 +3201,20 @@ function checkWave(){
       '<div class="row"><span class="sp"></span><button class="btn primary" data-act="onward">Keep walking →</button></div></div>';
   }else if(S.arena==="wilds"){
     S.chunkDone[S.chunkX+","+S.chunkY]=true; S.densCleared++; S.coins+=5; S.tonic++;
+    var mod=grantMod(); if(mod) styleLine+=" · MOD: "+mod;
     S.panel='<div class="panel floatpanel"><div class="sub">Wild den</div><h2>Den cleared</h2>'+
       '<div class="gain"><span>'+styleLine+'</span><span>◉ +5</span><span>Tonic +1</span></div>'+
       '<div class="row"><span class="sp"></span><button class="btn primary" data-act="onward">Back to the chunk →</button></div></div>';
   }else{
     S.stage=3;
     S.panel='<div class="panel floatpanel"><div class="sub">Narrative · Hollow Cave</div><h2>The Warden goes quiet</h2>'+
-      '<p>Under it: the ignition core, still warm. Emberwick will build with this.</p>'+
+      '<p>Under it: the ignition core, still warm. Tower, and Emberwick lights blue. Forge, and it burns orange. One core, one choice.</p>'+
       '<div class="gain"><span>'+styleLine+'</span><span>The ignition core</span><span>Next: '+
       TOWN_UPGRADES[Math.min(S.loop,TOWN_UPGRADES.length-1)]+'</span></div>'+
-      '<div class="row"><span class="sp"></span><button class="btn primary" data-act="carryhome">Carry it home</button></div></div>';
+      '<div class="row"><button class="btn" data-act="carryhome" data-v="forge">Core to the forge</button><span class="sp"></span>'+
+      '<button class="btn primary" data-act="carryhome" data-v="tower">Core to the tower</button></div></div>';
   }
+  checkContracts();
   render();
 }
 var endlessReturn=null;
@@ -2871,6 +3276,8 @@ function downed(){
   if(S.fight) S.fight.live=false;
   IN.firing=false;
   if(document.pointerLockElement) document.exitPointerLock();
+  if(AC&&AC.state==="running"&&!SET.muted) synth(38,.16,0,1.6,420);   /* death is one note */
+  MUS.cur=null; MUS.comboLvl=0;                                        /* respawn rebuilds layers at once */
   transition("Run ended","The wilds change","Death rerolls the map",function(){
     clearEnemies(); clearHazards(); endRunByDeath();
   });
@@ -2908,19 +3315,26 @@ function bulletMesh(friendly){
     foeHalo:new THREE.MeshBasicMaterial({color:0x1b6fe0,transparent:true,opacity:.32,depthWrite:false}),
     me:new THREE.MeshBasicMaterial({color:0xffc08a}),
     meHalo:new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:.38,depthWrite:false})};
+  if(SET.colorblind){ BULLET.foe.color.set(0xff2fd6); BULLET.foeHalo.color.set(0x7a0a66);
+    BULLET.me.color.set(0xffe600); BULLET.meHalo.color.set(0xffc400); }
+  else { BULLET.foe.color.set(0x5db2ff); BULLET.foeHalo.color.set(0x1b6fe0);
+    BULLET.me.color.set(0xffc08a); BULLET.meHalo.color.set(0xff7a1a); }
   var m=new THREE.Mesh(BULLET.geo,friendly?BULLET.me:BULLET.foe);
   m.add(new THREE.Mesh(BULLET.haloGeo,friendly?BULLET.meHalo:BULLET.foeHalo));
   return m;
 }
 function spawnBullet(x,y,z,vx,vy,vz,src,friendly,dmg){
-  var f=S.fight; if(!f||f.projectiles.length>170) return null;
+  var f=S.fight; if(!f||f.projectiles.length>190) return null;
+  if(!friendly&&!f.tutorial){ var ok2=diffDef().orb*(SET.bulletSpeed||1); vx*=ok2; vy*=ok2; vz*=ok2; }
   var m=bulletMesh(!!friendly); m.position.set(x,y,z); G.scene.add(m);
   var pr={x:x,y:y,z:z,vx:vx,vy:vy,vz:vz,life:4.5,m:m,src:src||null,friendly:!!friendly,dmg:dmg||1};
   f.projectiles.push(pr); return pr;
 }
 function aimAtPlayer(e,spread,speed,lead){
   var b=playerBody();
-  var tx=b.x+(lead?P.vx*.25:0), tz=b.z+(lead?P.vz*.25:0);
+  var dist0=Math.hypot(b.x-e.x,b.z-e.z)||1;
+  var lt=lead?clamp(dist0/(speed||9),0,1.2)*diffDef().lead:0;  /* they aim where you are going; the cast glow is your warning */
+  var tx=b.x+(P.velX||0)*lt, tz=b.z+(P.velZ||0)*lt;
   var a=Math.atan2(tx-e.x,tz-e.z)+(spread||0);
   var y=1.42, dy=clamp((b.cy-y),-1.2,1.6);
   var dist=Math.hypot(tx-e.x,tz-e.z)||1;
@@ -3150,8 +3564,8 @@ function updateDirector(dt){
   var b=playerBody();
   if(Math.hypot(b.x-c.x,b.z-c.z)>3.2){ c.x=b.x; c.z=b.z; c.t=0; return; }
   c.t+=dt;
-  if(c.t>3.4&&c.cd<=0){
-    c.t=0; c.cd=7; c.strike={x:b.x,z:b.z,t:.9};
+  if(c.t>diffDef().camp*(f.enemies.some(function(e){return e.type==="warden";})?.65:1)&&c.cd<=0){
+    c.t=0; c.cd=diffDef().campCd; c.strike={x:b.x,z:b.z,t:.9};
     f.comboNote="camping — move!";
     waveBanner("Move!","they have your spot");
     spawnRing(b.x,.3,b.z,0xe84a2a); sfx("warn");
@@ -3166,7 +3580,8 @@ function updateFight(dt){
   P.dashGrace=Math.max(0,P.dashGrace-dt);
   /* perfect dodge: the world crawls, you do not */
   f.slow=Math.max(0,f.slow-dt); f.slowCd=Math.max(0,f.slowCd-dt);
-  var edt=dt*(f.slow>0?.28:1);
+  if(f.hitstop>0) f.hitstop-=dt;
+  var edt=dt*(f.hitstop>0?.08:f.slow>0?.28:1);
   if(f.combo>0){
     f.comboT-=dt*((P.moving>.35||P.y>0)?.22:1);   /* moving holds the combo */
     if(f.comboT<=0){ f.combo=0; f.healMark=0; f.comboNote=""; }
@@ -3180,14 +3595,22 @@ function updateFight(dt){
 
   /* ---- you: fast feet, snappy gravity, momentum you can feel ---- */
   var m=moveInput(), fx=Math.sin(P.yaw), fz=-Math.cos(P.yaw), rx=Math.cos(P.yaw), rz=Math.sin(P.yaw);
-  var w=weaponDef();
+  var w=weaponDef(); var px0=P.x, pz0=P.z;
   var speed=XR.presenting?5.4:7.4;
   if(w.id==="twin") speed*=1.12;
   if(w.id==="shield"&&IN.guard&&!XR.presenting) speed*=.78;
   if(isSteadied()) speed*=.5;
+  if(f.healT>0) speed*=.45;               /* drinking is a commitment */
   if(P.dashJumping&&P.y>0) speed*=.42;          /* the dash-jump is committed */
   P.x+=(fx*m.f+rx*m.s)*speed*dt; P.z+=(fz*m.f+rz*m.s)*speed*dt;
-  if(P.dash>0){ P.dash-=dt; P.x+=P.dashX*17*dt; P.z+=P.dashZ*17*dt; }
+  if(P.dash>0){ P.dash-=dt; P.x+=P.dashX*17*dt; P.z+=P.dashZ*17*dt;
+    P.ghostT=(P.ghostT||0)-dt;
+    if(P.ghostT<=0&&!reducedMotion()){ P.ghostT=.035;   /* cheap dash ghost */
+      var gh=new THREE.Mesh(new THREE.CapsuleGeometry(.32,1.0,3,8),
+        new THREE.MeshBasicMaterial({color:0x4da3ff,transparent:true,opacity:.4,depthWrite:false}));
+      gh.position.set(P.x,P.y+.95,P.z); G.scene.add(gh);
+      FX.push({m:gh,life:.3,max:.3});
+    } }
   P.x+=P.vx*dt; P.z+=P.vz*dt;
   var drag=P.y>0?.35:7.5;                        /* air keeps it, ground slides it off */
   P.vx-=P.vx*Math.min(1,drag*dt); P.vz-=P.vz*Math.min(1,drag*dt);
@@ -3301,7 +3724,7 @@ function updateFight(dt){
           e.z+=(dz/d*radial + dx/d*e.strafe*.85)*e.speed*edt;
           separate(e,edt); collide(e,.5,f.def.bounds+1.2);
           e.phase+=edt*6; e.atk-=edt;
-          if(e.atk<=0&&d<18&&!segBlocked(e.x,e.z,P.x,P.z)){ e.cast=.55; sfx("telegraph"); }
+          if(e.atk<=0&&d<18&&!segBlocked(e.x,e.z,P.x,P.z)){ e.cast=.55; sfx("telegraph"); enemySfx(e.type); }
         }
       }else if(e.type==="warden"&&e.cast>0){
         turnToward(e,edt); e.cast-=edt;
@@ -3324,8 +3747,11 @@ function updateFight(dt){
         }else if(d>e.st.range){
           turnToward(e,edt);
           var weave=e.type==="hound"?Math.sin(e.wob)*.55:0;
-          var mx=e.type==="guard"?Math.sin(e.yaw):dx/d - dz/d*weave*.42;
-          var mz=e.type==="guard"?Math.cos(e.yaw):dz/d + dx/d*weave*.42;
+          /* hounds take a side and hold it: a pack arrives as a pincer,
+             not a queue — the side fades in close, so lunges stay honest */
+          var flank=e.type==="hound"?e.strafe*diffDef().flank*(d>5?1:.25):0;
+          var mx=e.type==="guard"?Math.sin(e.yaw):dx/d - dz/d*(weave*.42+flank);
+          var mz=e.type==="guard"?Math.cos(e.yaw):dz/d + dx/d*(weave*.42+flank);
           var sp=e.speed*(e.type==="warden"&&e.hp<e.max*.45?1.22:1);
           e.x+=mx*sp*edt; e.z+=mz*sp*edt;
           separate(e,edt); collide(e,.5,f.def.bounds+1.2);
@@ -3333,8 +3759,8 @@ function updateFight(dt){
         }else{
           turnToward(e,edt); e.atk-=edt;
           if(e.atk<=0){
-            e.windup=e.type==="warden"?.5:e.type==="guard"?.42:.32;
-            sfx("telegraph");
+            e.windup=(e.type==="warden"?.5:e.type==="guard"?.42:.32)*diffDef().windup;
+            sfx("telegraph"); enemySfx(e.type);
           }
         }
       }
@@ -3361,6 +3787,37 @@ function updateFight(dt){
     });
   });
   updateHazards(edt); updateDirector(dt);
+  if(!f.tutorial&&!f.endless&&!f.reinforced&&f.waveWait<=0&&diffDef().rein&&
+     f.enemies.length&&f.enemies.length<=Math.ceil((f.waveStart||1)/2)){
+    f.reinforced=true;
+    var reinTypes=["hound","shade","hound"].slice(0,diffDef().rein);
+    var rpts=spawnPoints(reinTypes.length,f.def,f.r);   /* front arc, readable, never behind */
+    reinTypes.forEach(function(t,i){ spawnEnemy(t,rpts[i].x,rpts[i].z,false); });
+    waveBanner("Reinforcements","they heard the fight"); sfx("horn");
+  }
+  /* overlapping waves: the next one does not wait for a clean arena,
+     but the cap is hard and they always come in front of you */
+  if(!f.tutorial&&!f.endless&&f.reinforced&&diffDef().overlap&&f.wave<f.def.waves.length&&
+     f.enemies.length&&f.enemies.length<=diffDef().overlap&&f.waveWait<=0){
+    S.hp=clamp(S.hp+diffDef().heal,0,S.maxhp);
+    nextWave(); waveBanner("Wave "+f.wave,"no breathing room"); sfx("horn");
+  }
+  /* rushers during patterns, with a warning you can hear */
+  f.rushCd=Math.max(0,(f.rushCd||0)-dt);
+  if(!f.tutorial&&f.rushCd<=0&&f.enemies.length<diffDef().cap&&
+     f.enemies.some(function(e){ return e.cast>0||e.spiral>0; })&&diffDef().overlap){
+    f.rushCd=SET.difficulty==="hard"?7:11;
+    sfx("warn"); setTimeout(function(){ sfx("horn"); },180);
+    f.comboNote="rusher coming — front!";
+    var rp=spawnPoints(1,f.def,f.r)[0]; spawnEnemy("hound",rp.x,rp.z,false);
+  }
+  /* timed healing */
+  if(f.healT>0){
+    f.healT-=dt;
+    if(f.healT<=0&&S.tonic){ S.tonic--;
+      S.hp=clamp(S.hp+diffDef().tonic+(S.finnChoice==="coat"?2:0),0,S.maxhp);
+      sfx("tonic"); renderHud(); }
+  }
   if(f.tutorial) updateTutorial(dt);
   updateArenaHud();
 }
@@ -3375,14 +3832,14 @@ function separate(e,dt){
 /* ---------- 60-second training: every verb, by doing it ---------- */
 var tutorialReturn=null;
 var TUTORIAL=[
-  {t:"Move — fast",d:"Left stick, WASD, or the controller stick. Everything is quicker now, you included. Standing still is how you die."},
-  {t:"Aim and fire",d:"Drag the view until the crosshair turns gold, then hold Fire. Orange means rusher."},
-  {t:"Dash-jump",d:"Dash, then Jump while the dash is still in your legs. Low, long, committed — across, not up. A plain jump is snappier now too."},
-  {t:"Swat it back",d:"Bulwark & Slugger. When the blue orb gets close, tap Swat (LT / C / right mouse — in VR, swing your shield hand). Sent back, it hurts them."},
-  {t:"Lantern flash",d:"Tap Lantern. It stuns everything close and eats every orb in the air. Your panic button."},
-  {t:"Double Jump",d:"Jump, then jump again in mid-air. That second step is the ability the Thicket is hiding — and the only way over a shield."},
-  {t:"Two hands on the rifle",d:"Railspike Rifle equipped. It sways in one hand: tap Steady on (touch; hold LT / C on a controller or keys — in VR, bring your other hand up to the barrel), then fire. It pierces a whole line."},
-  {t:"Beat the shield",d:"Orange shield, front is a wall. Dash-jump around the Guard, or Double Jump and shoot over it. Swap weapons any time with the Swap button, R, or RB."}
+  {t:"Move — fast",d:"Standing still is how you die."},
+  {t:"Aim and fire",d:"Crosshair gold, then fire. Orange means rusher."},
+  {t:"Dash-jump",d:"Dash, then Jump mid-dash. Low and long."},
+  {t:"Swat it back",d:"Blue orb close? Swat it back at them."},
+  {t:"Lantern flash",d:"Stuns everything close, eats orbs. Panic button."},
+  {t:"Double Jump",d:"Jump again in mid-air. The way over a shield."},
+  {t:"Two hands on the rifle",d:"Rifle sways one-handed. Steady it, then fire."},
+  {t:"Beat the shield",d:"Front is a wall. Go around it, or over it."}
 ];
 function startTutorial(){
   if(S.fight&&S.fight.live) return;
@@ -3467,7 +3924,7 @@ function renderArenaUI(){
       arenaBuilt="walk";
       ui.innerHTML=
         '<div class="waveTag" id="walkTag"></div>'+
-        '<button class="mapbtn" id="mapBtn" type="button">Map</button>'+
+        '<button class="mapbtn" id="mapBtn" type="button" aria-label="Minimap — open the big map"><canvas id="minimap" width="276" height="172"></canvas><span>MAP</span></button>'+
         '<button id="walkPrompt" type="button" hidden></button>'+
         '<div class="joylabel">Move</div>'+
         '<div id="joy" role="application" aria-label="Virtual joystick: walk"><div id="joyknob"></div></div>'+
@@ -3516,11 +3973,11 @@ function updateArenaHud(force){
   if(!arenaBuilt||!S.fight) return;
   var f=S.fight;
   var lab=$("waveLabel"); if(lab&&lab.textContent!==f.label) lab.textContent=f.label;
-  var sub=$("waveSub"), txt=f.tutorial?"Nothing here can hurt you":f.waveWait>0?"Wave cleared · +2 health":f.enemies.length+(f.enemies.length===1?" enemy left":" enemies left")+" · "+f.sub;
+  var sub=$("waveSub"), txt=f.tutorial?"Nothing here can hurt you":f.waveWait>0?"Wave cleared":f.enemies.length+(f.enemies.length===1?" enemy left":" enemies left")+" · "+f.sub;
   if(sub&&sub.textContent!==txt) sub.textContent=txt;
   var fill=$("hpfill"); if(fill) fill.style.width=clamp(S.hp/S.maxhp*100,0,100)+"%";
   var tb=$("tonicBtn");
-  if(tb){ tb.style.display=S.tonic?"":"none"; tb.textContent="Drink tonic ×"+S.tonic+" · +"+(S.finnChoice==="coat"?9:7)+" ♥"; }
+  if(tb){ tb.style.display=S.tonic?"":"none"; tb.textContent="Drink tonic ×"+S.tonic+" · +"+(diffDef().tonic+(S.finnChoice==="coat"?2:0))+" ♥"; }
   var ability=function(id,remain,max,show){
     var b=$(id); if(!b) return;
     if(show!==undefined) b.style.display=show?"":"none";
@@ -3574,21 +4031,106 @@ function updateArenaHud(force){
   }
   var tp=$("tutorialPrompt");
   if(tp){
-    if(f.tutorial&&f.tutorial.step<TUTORIAL.length){
+    if(f.tutorial&&f.tutorial.step<TUTORIAL.length&&f.tutorial.hiddenStep!==f.tutorial.step){
       var step=TUTORIAL[f.tutorial.step];
-      var html='<small>Training '+(f.tutorial.step+1)+' of '+TUTORIAL.length+' · '+Math.floor(f.tutorial.t)+'s</small><b>'+step.t+'</b><span>'+step.d+'</span>'+
-        '<button type="button" id="skipTutorial">Skip training</button>';
       if(tp.dataset.step!=String(f.tutorial.step)){
-        tp.dataset.step=String(f.tutorial.step); tp.innerHTML=html;
+        tp.dataset.step=String(f.tutorial.step);
+        tp.innerHTML='<small>'+(f.tutorial.step+1)+'/'+TUTORIAL.length+'</small><b>'+step.t+'</b><span>'+step.d+'</span>'+
+          '<button type="button" class="tux" id="hideTutorial" aria-label="Hide this tip">✕</button>'+
+          '<button type="button" class="tuskip" id="skipTutorial">Skip</button>';
         var sk=$("skipTutorial"); if(sk) sk.addEventListener("click",function(){ endTutorial(false); });
-      }else{
-        var sm=tp.querySelector("small");
-        if(sm) sm.textContent="Training "+(f.tutorial.step+1)+" of "+TUTORIAL.length+" · "+Math.floor(f.tutorial.t)+"s";
+        var hx=$("hideTutorial"); if(hx) hx.addEventListener("click",function(){
+          if(S.fight&&S.fight.tutorial) S.fight.tutorial.hiddenStep=S.fight.tutorial.step; updateArenaHud(); });
       }
       tp.hidden=false;
     }else tp.hidden=true;
   }
   if(force) drawRadar();
+}
+/* The minimap: the same honest fog as the big map, small enough to
+   live in the corner. You, your facing, where you have been, the
+   river and its crossings, your pins, the gates of the chunk you are
+   in, and the boss far east. Tap it (or View / M) for the big map.
+   In a fight the radar takes this corner instead — one map at a time.
+   The same drawing rides on the VR walk HUD. */
+function drawMinimap(g,X,Y,W,H){
+  var m=wildsMap();
+  g.save();
+  g.fillStyle="rgba(8,10,15,.92)"; g.fillRect(X,Y,W,H);
+  var TW=W*.11, CW=(W-TW-6)/8, CH=(H-6)/3, OX=X+TW+4, OY=Y+3;
+  var biome={road:"#3d5a3c",thicket:"#285433",rocky:"#4d5c68",waytown:"#465c2a"};
+  /* Emberwick */
+  var ty=OY+m.rows[0]*CH;
+  g.fillStyle="#2a3448"; g.fillRect(X+3,ty+1,TW-3,CH-2);
+  g.strokeStyle=S.walk==="town"?"#ff8a2a":"#4a5a74"; g.lineWidth=S.walk==="town"?2.4:1.2;
+  g.strokeRect(X+3,ty+1,TW-3,CH-2);
+  g.fillStyle="#ffc08a"; g.font="800 "+Math.max(7,H*.09)+"px sans-serif"; g.textAlign="center";
+  g.fillText("⌂",X+3+(TW-3)/2,ty+CH/2+H*.035);
+  for(var x=0;x<8;x++) for(var y=0;y<3;y++){
+    var c=m.cells[x+","+y], key=x+","+y, px=OX+x*CW, py=OY+y*CH;
+    var seen=!!S.seenChunks[key], rumored=!seen&&!!S.rumors[key];
+    var here=S.walk==="chunk"&&S.chunkX===x&&S.chunkY===y;
+    g.fillStyle=seen?(biome[c.loc]||"#2e3c58"):rumored?"#1d3350":"#141a26";
+    g.fillRect(px+1,py+1,CW-2,CH-2);
+    g.strokeStyle=here?"#ff8a2a":rumored?"#31527e":"#232e44";
+    g.lineWidth=here?2.4:1; g.strokeRect(px+1,py+1,CW-2,CH-2);
+    if(seen){
+      g.fillStyle=chunkDone(c)?"rgba(143,214,180,.75)":c.main?"#ff8a2a":"rgba(211,219,233,.8)";
+      g.beginPath(); g.arc(px+CW/2,py+CH/2,Math.max(1.6,H*.022),0,6.29); g.fill();
+      /* roads you know: ticks to seen neighbours */
+      g.fillStyle="#ffc08a";
+      if(x<7&&S.seenChunks[(x+1)+","+y]) g.fillRect(px+CW-3,py+CH/2-1.5,6,3);
+      if(y<2&&S.seenChunks[x+","+(y+1)]) g.fillRect(px+CW/2-1.5,py+CH-3,3,6);
+    }else if(rumored){
+      g.fillStyle="#4da3ff"; g.font="800 "+Math.max(7,H*.1)+"px sans-serif";
+      g.fillText("?",px+CW/2,py+CH/2+H*.04);
+    }
+    var pin=pinDef(S.pins[key]);
+    if(pin){ g.fillStyle=pin.color; g.font="800 "+Math.max(8,H*.12)+"px sans-serif";
+      g.fillText(pin.mark,px+CW-6,py+11); }
+  }
+  /* river + three crossings */
+  g.strokeStyle="#2f7fd0"; g.lineWidth=Math.max(2,H*.03); g.beginPath();
+  g.moveTo(OX+3*CW,OY); g.quadraticCurveTo(OX+3*CW+4,OY+H/2,OX+3*CW,OY+3*CH); g.stroke();
+  [0,1,2].forEach(function(row){
+    g.fillStyle=row===m.bridgeRow?"#8fd6b4":row===1?"#e86a3d":S.doubleJump?"#4da3ff":"#7e8aa0";
+    g.fillRect(OX+3*CW-5,OY+row*CH+CH/2-2,10,4);
+  });
+  /* target, far east */
+  var tg=runTarget(), tx=OX+tg.x*CW+CW/2, tyy=OY+tg.y*CH+CH/2;
+  g.strokeStyle="#ff7a1a"; g.lineWidth=2;
+  g.beginPath(); g.arc(tx,tyy,Math.min(CW,CH)*.34,0,6.29); g.stroke();
+  g.fillStyle="#ff7a1a"; g.beginPath(); g.arc(tx,tyy,2,0,6.29); g.fill();
+  /* you, inside your chunk, facing where you face */
+  var cx,cy,cellW,cellH=CH,ox,oy;
+  if(S.walk==="town"){ ox=X+3; oy=ty; cellW=TW-3; }
+  else { ox=OX+S.chunkX*CW; oy=OY+S.chunkY*CH; cellW=CW; }
+  /* gates of this chunk */
+  g.fillStyle="#ffc08a";
+  (S.walk==="chunk"?CHUNKGATES:[]).forEach(function(gt){
+    if(gt.disabled) return;
+    g.fillRect(ox+clamp((gt.x+16)/32,0,1)*cellW-1.5,oy+clamp((gt.z+16)/32,0,1)*cellH-1.5,3,3);
+  });
+  cx=ox+clamp((P.x+16)/32,.04,.96)*cellW;
+  cy=oy+clamp((P.z+16)/32,.04,.96)*cellH;
+  var fx=Math.sin(P.yaw), fy=-Math.cos(P.yaw), L=Math.max(7,H*.1);
+  g.fillStyle="rgba(255,138,42,.35)"; g.beginPath(); g.moveTo(cx,cy);
+  g.lineTo(cx+(fx-.45*fy)*L*1.5,cy+(fy+.45*fx)*L*1.5);
+  g.lineTo(cx+(fx+.45*fy)*L*1.5,cy+(fy-.45*fx)*L*1.5); g.closePath(); g.fill();
+  g.fillStyle="#f2f0eb"; g.strokeStyle="#23160a"; g.lineWidth=1.2; g.beginPath();
+  g.moveTo(cx+fx*L,cy+fy*L);
+  g.lineTo(cx-fy*L*.45-fx*L*.5,cy+fx*L*.45-fy*L*.5);
+  g.lineTo(cx+fy*L*.45-fx*L*.5,cy-fx*L*.45-fy*L*.5);
+  g.closePath(); g.fill(); g.stroke();
+  g.restore();
+}
+var MINIMAP_T=0;
+function syncMinimap(){
+  var c=$("minimap"); if(!c) return;
+  var now=performance.now();
+  if(now-MINIMAP_T<120) return;
+  MINIMAP_T=now;
+  drawMinimap(c.getContext("2d"),0,0,c.width,c.height);
 }
 function drawRadar(){
   var c=$("radar"); if(!c||!S.fight) return;
@@ -3641,7 +4183,9 @@ function stateChips(){
     [S.lantern?"Lantern flash":"No lantern yet",S.lantern?1:0],
     [S.doubleJump?"⇈ Broken bridge + ledge open":"Broken bridge locked",S.doubleJump?1:0],
     [weaponDef().name,1],
-    [diffDef().label,0]
+    [diffDef().label+(S.fight&&S.fight.night?" · night":""),0],
+    [Object.keys(S.mods).length?Object.keys(S.mods).map(function(k){return MODS[k].split(" ·")[0];}).join(" · "):"No weapon mods yet",Object.keys(S.mods).length?1:0],
+    [Object.keys(S.contracts).length+" of 2 contracts",0]
   ];
   return '<div class="statechips">'+chips.map(function(c){
     return '<span class="'+(c[1]?"on":"")+'">'+c[0]+'</span>'; }).join("")+'</div>';
@@ -3671,17 +4215,22 @@ function slider(key,min,max,step,fmt){
 function settingsHtml(){
   var pct=function(v){ return Math.round(v*100)+"%"; };
   return '<h3>Combat</h3>'+
-    setRow("difficulty","Difficulty","Story softens health, damage and attack speed. Hard does the opposite. Applies to the next fight you start.",
+    setRow("difficulty","Difficulty","Normal bites now. Hard: more bodies, reinforcements, faster orbs, flanking hounds, no wave healing. Applies to the next fight.",
       sel("difficulty",[["story","Story"],["normal","Normal"],["hard","Hard"]]))+
     setRow("assist","Aim assist","How much grace the crosshair gets. Shots can still miss, and cover still blocks them.",
       sel("assist",[[0,"Off"],[1,"Gentle"],[2,"Strong"]]))+
     setRow("sens","Aim sensitivity","Drag, mouse and controller stick.",slider("sens",.5,2,.1,pct))+
     setRow("shake","Screen shake","Hit feedback, from none to plenty. Never in VR.",slider("shake",0,1.5,.1,pct))+
+    setRow("bulletSpeed","Enemy bullet speed","Accessibility: slow the orbs, keep the patterns. Hard starts at 100%.",slider("bulletSpeed",.55,1,.05,pct))+
+    setRow("colorblind","Colorblind orbs","Enemy orbs magenta with a dark core, yours yellow.",sel("colorblind",[["false","Off"],["true","On"]]))+
+    setRow("timer","Run timer","Optional clock in the HUD. Personal best rides the save code.",sel("timer",[["false","Off"],["true","On"]]))+
     '<h3>Sound</h3>'+
     setRow("volume","Volume","Shots, hits, abilities and the low ambience.",slider("volume",0,1,.05,pct))+
     setRow("muted","Mute","Silence everything.",sel("muted",[["false","Sound on"],["true","Muted"]]))+
     setRow("ambience","Ambience","Wind, distant metal, drips in the cave.",sel("ambience",[["true","On"],["false","Off"]]))+
-    setRow("music","Music","Industrial synth and drums. Sparse out there, hard in a fight.",sel("music",[["true","On"],["false","Off"]]))+
+    setRow("music","Music","One gritty theme, layers by intensity. Sparse in town, drums in a fight.",sel("music",[["true","On"],["false","Off"]]))+
+    setRow("musicVol","Music volume","Separate from shots and warnings, which always cut through.",slider("musicVol",0,1,.05,pct))+
+    setRow("heartbeat","Low-health heartbeat","A quiet pulse when you are nearly down.",sel("heartbeat",[["true","On"],["false","Off"]]))+
     '<h3>VR comfort</h3>'+
     setRow("snap","Snap turn","Right-stick flick in a headset.",sel("snap",[[15,"15°"],[30,"30°"],[45,"45°"],[0,"Off"]]))+
     setRow("vignette","Movement vignette","Narrows the edges while you walk in VR. No head-bob or shake there, ever.",
@@ -3697,7 +4246,8 @@ function playHtml(){
     '<div class="menugrid">'+
     '<button class="btn primary" data-act="sheetclose">'+(live?"Resume fight":"Back to the game")+'<small>'+(live?"Paused right where you left it":"Close this menu")+'</small></button>'+
     (live
-      ? '<button class="btn" data-act="restartfight">Restart fight<small>Same arena, health as you entered</small></button>'
+      ? (S.fight.tutorial?'<button class="btn" data-act="skiptutorial">Skip training<small>Back to where you were</small></button>':"")+
+        '<button class="btn" data-act="restartfight">Restart fight<small>Same arena, health as you entered</small></button>'
       : '<button class="btn" data-act="tutorial">Training<small>Dash-jump, swat, steady rifle, Double Jump</small></button>')+
     (live&&S.fight.endless
       ? '<button class="btn" data-act="endendless">End endless run<small>Bank the wave and walk out</small></button>'
@@ -3706,6 +4256,7 @@ function playHtml(){
     '<button class="btn" data-act="tab" data-v="settings">Settings<small>Difficulty, aim, sound, VR comfort, quality</small></button>'+
     '<button class="btn" data-act="tab" data-v="save">Save &amp; resume<small>A code that puts you back exactly here</small></button>'+
     '<button class="btn" data-act="tab" data-v="test">Test screen<small>FPS, input, full screen, WebXR — one screenshot</small></button>'+
+    '<button class="btn" data-act="photomode">Photo mode<small>World paused, UI hidden · tap or Esc to leave</small></button>'+
     '<button class="btn" data-act="newrun">New run<small>New seed, back to Emberwick</small></button>'+
     '</div>'+
     '<h3>The kit</h3>'+
@@ -3713,7 +4264,9 @@ function playHtml(){
     '<p><b>Dash</b> is quick and briefly invulnerable; <b>Dash, then Jump</b> is the dash-jump, low and long with its own arc. <b>Lantern flash</b> eats every orb in the air'+
     (S.doubleJump?', <b>Double Jump</b> clears shields':'')+
     '. Hounds lunge through where you were, gunners throw fans and bursts, and the Warden changes pattern every loop. Death ends the run and rerolls the map. In VR your real body is the hitbox — step and duck.</p>'+
-    '<p>Console: RT fire · LT swat/steady · RB swap · LB or B dash · A jump · X lantern · Y tonic. Keys: C or right mouse swat/steady · Shift dash · Space jump · Q lantern.</p>';
+    '<p>Controller, everything: '+padLabel(0)+' talks, opens and confirms · '+padLabel(1)+' back / dash · D-pad or left stick chooses · '+
+    padLabel(8)+' map · '+padLabel(9)+' menu · '+padLabel(7)+' fire · '+padLabel(6)+' swat/steady · '+padLabel(5)+' swap · '+
+    padLabel(2)+' lantern · '+padLabel(3)+' tonic. The prompt on screen always names the button. Keys: E talk · M map · arrows + Enter in menus · C swat/steady · Shift dash · Space jump · Q lantern.</p>';
 }
 function saveHtml(){
   if(S.fight&&S.fight.tutorial)
@@ -3919,9 +4472,9 @@ function applyQuality(){
 document.addEventListener("input",function(ev){
   var el=ev.target.closest&&ev.target.closest("[data-set]"); if(!el) return;
   var k=el.dataset.set, v=el.value;
-  if(["sens","shake","volume"].indexOf(k)>-1) v=parseFloat(v);
+  if(["sens","shake","volume","bulletSpeed","musicVol"].indexOf(k)>-1) v=parseFloat(v);
   else if(["assist","snap"].indexOf(k)>-1) v=parseInt(v,10);
-  else if(["muted","vignette","ambience","music"].indexOf(k)>-1) v=(v==="true");
+  else if(["muted","vignette","ambience","music","colorblind","timer","heartbeat"].indexOf(k)>-1) v=(v==="true");
   SET[k]=v;
   var lab=$("val-"+k); if(lab) lab.textContent=Math.round(v*100)+"%";
   if(k==="volume"||k==="muted"||k==="ambience"){ ensureAudio(); applyVolume(); }
@@ -3937,6 +4490,7 @@ document.addEventListener("click",function(ev){
   else if(a==="sheetclose") closeSheet();
   else if(a==="tab"){ sheetTab=v; renderSheet(); }
   else if(a==="tutorial") startTutorial();
+  else if(a==="skiptutorial"){ closeSheet(); endTutorial(false); }
   else if(a==="endless") startEndless();
   else if(a==="endendless") endEndless(true);
   else if(a==="restartfight"){
@@ -3987,6 +4541,15 @@ document.addEventListener("click",function(ev){
   else if(a==="fullscreen") toggleFullscreen();
   else if(a==="booterror"&&window.GameBoot)
     window.GameBoot.fail("Preview from the test screen: this is what a failed load shows instead of a blank page.","Try again reloads. Reset save clears old browser data for this game and starts fresh.",true);
+  else if(a==="diff"){ SET.difficulty=v;
+    if(v==="hard"){ SET.assist=0; SET.bulletSpeed=1; }   /* Hard defaults pure; change it after if you want */
+    render(); }
+  else if(a==="contract"){
+    if(!(v in S.contracts)&&Object.keys(S.contracts).length<2&&CONTRACTS[v])
+      S.contracts[v]=CONTRACTS[v].now();
+    showContracts(); }
+  else if(a==="photomode"){ closeSheet(); document.body.classList.add("photomode");
+    if(S.fight&&S.fight.live) paused=true; }
   else if(a==="begin"){ S.intro=false; enterWalk("town"); }
   else if(a==="depart"){
     transition("The road","East of Emberwick","",function(){ enterWalk("road"); });
@@ -4012,6 +4575,8 @@ document.addEventListener("click",function(ev){
     });
   }
   else if(a==="carryhome"){
+    if(v) S.bossChoice=v;
+    if(!S.bestTime||S.runTime<S.bestTime) S.bestTime=Math.round(S.runTime);
     transition("The grid restarts","Loop "+(S.loop+2),"The wilds grow back different, and meaner",function(){
       S.panel=null; S.fight=null; S.arena=null;
       S.loop++; S.cleared={}; S.chunkDone={}; S.seenChunks={}; S.trail=[]; S.roamDone={};
@@ -4105,7 +4670,14 @@ function bindArenaControls(){
   $("pauseBtn").addEventListener("click",function(){ openSheet("play"); });
 }
 function drinkTonic(){
-  if(S.tonic&&S.hp<S.maxhp){ S.tonic--; S.hp=clamp(S.hp+(S.finnChoice==="coat"?9:7),0,S.maxhp); sfx("tonic"); renderHud(); updateArenaHud(); }
+  if(!S.tonic||S.hp>=S.maxhp) return;
+  var f=S.fight;
+  if(f&&f.live&&!f.tutorial&&diffDef().healTime){   /* 0.9s Normal, 1.2s Hard; a hit spills it */
+    if(f.healT>0) return;
+    f.healT=diffDef().healTime; f.comboNote="drinking…"; sfx("tonic"); updateArenaHud(); return;
+  }
+  S.tonic--; S.hp=clamp(S.hp+diffDef().tonic+(S.finnChoice==="coat"?2:0),0,S.maxhp);
+  sfx("tonic"); renderHud(); updateArenaHud();
 }
 
 /* drag anywhere on the view to look; mouse gets pointer lock where the
@@ -4144,8 +4716,21 @@ cv.addEventListener("pointercancel",lookEnd);
 document.addEventListener("keydown",function(ev){
   SEEN.keyboard=true;
   if(ev.target&&/TEXTAREA|INPUT|SELECT/.test(ev.target.tagName||"")) return;
-  var k=ev.key.toLowerCase(); IN.keys[k]=true;
-  if(k==="escape"||k==="p"){ if($("sheet").hidden) openSheet("play"); else closeSheet(); return; }
+  var k=ev.key.toLowerCase(); IN.keys[k]=true; setInputMode("keys");
+  if(document.body.classList.contains("photomode")){ document.body.classList.remove("photomode"); paused=false; return; }
+  if(k==="escape"||k==="p"){ if($("sheet").hidden) openSheet("play"); else closeSheet(); PAD_EL=null; return; }
+  /* Keyboard, second but complete: the same focus frame the pad uses.
+     Arrows choose, Enter selects, E talks and advances, M the map. */
+  var uiRoot=padUiRoot();
+  if(uiRoot){
+    var dirs={arrowup:"up",arrowdown:"down",arrowleft:"left",arrowright:"right"};
+    if(dirs[k]){ ev.preventDefault(); IN.keys[k]=false; padMove(dirs[k]); return; }
+    if(k==="enter"||k===" "){ ev.preventDefault(); IN.keys[k]=false; padConfirm(); return; }
+    if(k==="e"&&S.dialog){ var nx=uiRoot.querySelector('[data-act="next"]'); if(nx) nx.click(); PAD_EL=null; return; }
+    if(k==="m"){ if(S.showMap&&$("sheet").hidden){ S.showMap=false; render(); PAD_EL=null; } return; }
+    if(k==="backspace"){ ev.preventDefault(); padBack(); return; }
+    if(!S.dialog||!$("sheet").hidden) return;
+  }
   if(paused) return;
   var live=S.mode==="arena"&&S.fight&&S.fight.live;
   if(live&&[" ","arrowup","arrowdown","arrowleft","arrowright"].indexOf(k)>-1) ev.preventDefault();
@@ -4210,43 +4795,301 @@ function setInputMode(m){
   document.body.classList.toggle("padmode",m==="pad");
   if(m==="pad"){ IN.joyX=0; IN.joyY=0; }
 }
+/* ---------- controller first: prompts, focus, every screen ----------
+   Standard mapping throughout (0 bottom face, 1 right, 2 left, 3 top,
+   4/5 bumpers, 6/7 triggers, 8 view, 9 menu, 12-15 D-pad). The label
+   on screen is the label on the pad in your hands: Xbox letters,
+   PlayStation shapes, Nintendo's own layout. One focus frame serves
+   dialogue, shop, choices, map chunks, menu, settings and save, so
+   nothing in the flat game needs a click once a pad is in use. */
+var PAD_FAMILY="xbox";
+function padLabel(n){
+  var m={xbox:["A","B","X","Y","LB","RB","LT","RT","View","Menu"],
+    playstation:["✕","○","□","△","L1","R1","L2","R2","Create","Options"],
+    nintendo:["B","A","Y","X","L","R","ZL","ZR","−","＋"]}[PAD_FAMILY]||[];
+  return m[n]||("Button "+n);
+}
+function padFamilyOf(id){
+  id=String(id||"");
+  if(/dual|playstation|sony|054c/i.test(id)) return "playstation";
+  if(/nintendo|switch|joy-?con|057e/i.test(id)) return "nintendo";
+  return "xbox";
+}
+var PAD_EL=null, PAD_NAV={dir:"",next:0}, PAD_BAR_HTML="", PAD_KEY="";
+function padUiRoot(){
+  if(XR.presenting) return null;
+  if(!$("boot").hidden) return $("boot");
+  if(!$("vrdiag").hidden) return $("vrdiag");
+  if(!$("sheet").hidden) return $("sheet");
+  var live=S.mode==="arena"&&S.fight&&S.fight.live;
+  if(S.dialog||S.event||S.panel||S.intro||S.showMap||S.mode==="map"||
+     S.mode==="narrative"||(S.mode==="arena"&&!live)){
+    var ov=$("overlay");
+    return ov.querySelector("button:not([disabled]),a[href]")?ov:null;
+  }
+  return null;
+}
+function padItems(root){
+  return Array.prototype.filter.call(
+    root.querySelectorAll("button:not([disabled]),a[href],select,input[type=range]"),
+    function(el){ var r=el.getBoundingClientRect();
+      return r.width>2&&r.height>2&&el.offsetParent!==null; });
+}
+function padKeyOf(el){
+  if(!el) return "";
+  return (el.dataset.act||"")+"|"+(el.dataset.v||"")+"|"+(el.dataset.set||"")+"|"+(el.id||"");
+}
+function setPadFocus(el){
+  if(PAD_EL&&PAD_EL!==el) PAD_EL.classList.remove("padfocus");
+  PAD_EL=el||null;
+  if(el) PAD_KEY=padKeyOf(el);
+  if(!el) return;
+  el.classList.add("padfocus");
+  try{ el.focus({preventScroll:true}); }catch(e){ try{ el.focus(); }catch(_){} }
+  try{ el.scrollIntoView({block:"nearest",inline:"nearest"}); }catch(e){}
+}
+function typingNow(){
+  var a=document.activeElement;
+  return !!(a&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&a.type!=="range")));
+}
+function ensurePadFocus(root){
+  if(!root||typingNow()) return null;
+  if(PAD_EL&&root.contains(PAD_EL)&&!PAD_EL.disabled) return PAD_EL;
+  var items=padItems(root);
+  if(!items.length){ setPadFocus(null); return null; }
+  if(PAD_EL&&items.indexOf(PAD_EL)>-1) return PAD_EL;
+  var pick=PAD_EL?items.filter(function(e){ return PAD_KEY&&PAD_KEY!=="|||"&&padKeyOf(e)===PAD_KEY; })[0]:null;
+  if(!pick&&root.id==="sheet"&&sheetTab!=="play")
+    pick=items.filter(function(e){ return e.dataset.act==="tab"&&e.dataset.v===sheetTab; })[0];
+  if(!pick) pick=items.filter(function(e){ return e.classList.contains("primary"); })[0];
+  if(!pick) pick=items.filter(function(e){ return e.getAttribute("aria-pressed")==="true"; })[0];
+  setPadFocus(pick||items[0]);
+  return PAD_EL;
+}
+function adjustPadControl(el,step){
+  if(el.tagName==="SELECT"){
+    el.selectedIndex=clamp(el.selectedIndex+step,0,el.options.length-1);
+  }else if(el.type==="range"){
+    var st=parseFloat(el.step)||.1;
+    el.value=clamp((parseFloat(el.value)||0)+step*st,parseFloat(el.min),parseFloat(el.max));
+  }else return false;
+  el.dispatchEvent(new Event("input",{bubbles:true}));
+  el.dispatchEvent(new Event("change",{bubbles:true}));
+  sfx("ability");
+  return true;
+}
+function padMove(dir){
+  var root=padUiRoot(); if(!root) return;
+  var cur=ensurePadFocus(root); if(!cur) return;
+  if((dir==="left"||dir==="right")&&(cur.tagName==="SELECT"||cur.type==="range")){
+    adjustPadControl(cur,dir==="right"?1:-1); return;
+  }
+  var r=cur.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+  var best=null, bestScore=1e12;
+  padItems(root).forEach(function(el){
+    if(el===cur) return;
+    var q=el.getBoundingClientRect(), dx=q.left+q.width/2-cx, dy=q.top+q.height/2-cy;
+    var main=dir==="left"?-dx:dir==="right"?dx:dir==="up"?-dy:dy;
+    var side=(dir==="left"||dir==="right")?Math.abs(dy):Math.abs(dx);
+    if(main<6) return;
+    /* same row (or column) beats everything nearer on paper */
+    var overlap=(dir==="left"||dir==="right")
+      ? Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top)>4
+      : Math.min(r.right,q.right)-Math.max(r.left,q.left)>4;
+    var score=main+side*2.4+(overlap?0:600);
+    if(score<bestScore){ bestScore=score; best=el; }
+  });
+  if(best){ setPadFocus(best); sfx("swap"); }
+}
+function padConfirm(){
+  var root=padUiRoot(); if(!root) return false;
+  var el=ensurePadFocus(root); if(!el) return false;
+  if(el.tagName==="SELECT"){            /* confirm cycles, left/right steps */
+    el.selectedIndex=(el.selectedIndex+1)%el.options.length;
+    el.dispatchEvent(new Event("input",{bubbles:true})); return true;
+  }
+  if(el.type==="range") return true;    /* left/right is the control */
+  var key=padKeyOf(el);
+  el.click();
+  /* The click usually re-renders the screen. Land back on the same
+     control — Next stays Next, a map chunk stays that chunk, Buy
+     stays Buy — instead of teleporting the frame to the primary. */
+  var root2=padUiRoot();
+  if(root2){
+    var same=padItems(root2).filter(function(e){ return padKeyOf(e)===key&&key!=="|||"; })[0];
+    if(same) setPadFocus(same); else { PAD_EL=null; ensurePadFocus(root2); }
+  }else setPadFocus(null);
+  return true;
+}
+function padBack(){
+  if(!$("boot").hidden) return true;
+  if(!$("vrdiag").hidden){ $("vrdiag").hidden=true; PAD_EL=null; return true; }
+  if(!$("sheet").hidden){
+    if(sheetTab!=="play"){ sheetTab="play"; renderSheet(); PAD_EL=null; ensurePadFocus($("sheet")); }
+    else { closeSheet(); PAD_EL=null; }
+    return true;
+  }
+  if(S.dialog){                          /* back skips the talk, never the choice */
+    if(S.dialog.i<S.dialog.lines.length-1){ S.dialog.i=S.dialog.lines.length-1; render();
+      PAD_EL=null; ensurePadFocus(padUiRoot()); }
+    return true;
+  }
+  if(S.showMap){ S.showMap=false; render(); PAD_EL=null; return true; }
+  var root=padUiRoot(); if(!root) return false;
+  var b=root.querySelector('[data-act="closepanel"],[data-act="leaveevent"],[data-act="closemap"]');
+  if(b){ b.click(); PAD_EL=null; var r2=padUiRoot(); if(r2) ensurePadFocus(r2); }
+  return true;
+}
+function padTabs(step){
+  var tabs=["play","settings","save","test"];
+  sheetTab=tabs[((tabs.indexOf(sheetTab)+step)%4+4)%4];
+  renderSheet(); PAD_EL=null; ensurePadFocus($("sheet"));
+}
+function hi(badge,word,blue){
+  return '<span class="hi"><span class="padkey'+(blue?" blue":"")+'">'+badge+"</span> "+word+"</span>";
+}
+function padBarHtml(){
+  /* Context only: the two or three controls that matter this second,
+     never the whole pad. The menu's kit page lists everything. */
+  var keys=INPUT_MODE==="keys";
+  var L=function(n){ return padLabel(n); };
+  var root=padUiRoot();
+  var live=S.mode==="arena"&&S.fight&&S.fight.live;
+  if(transitioning) return "";
+  if(keys){
+    if(S.dialog&&root) return hi("E","next",1)+hi("↑↓","choose",1);
+    if(root) return hi("↑↓←→","choose",1)+hi("Enter","select",1)+hi("Esc","menu",1);
+    if(live) return hi("F","fire",1)+hi("C","guard",1)+hi("Shift","dash",1);
+    if(S.mode==="walk") return nearWalkPoint()?"":hi("M","map",1)+hi("Esc","menu",1);
+    return "";
+  }
+  if(!$("sheet").hidden)
+    return sheetTab==="settings"
+      ? hi("✚","choose")+hi("◀▶","change")+hi(L(1),"back")
+      : hi("✚","choose")+hi(L(0),"select")+hi(L(4)+"/"+L(5),"tabs")+hi(L(1),"back");
+  if(S.dialog&&root){
+    var last=S.dialog.i>=S.dialog.lines.length-1;
+    return hi(L(0),last?"done":"next")+(last?"":hi(L(1),"skip"));
+  }
+  if(S.showMap&&root) return hi("✚","chunk")+hi(L(0),"pin")+hi(L(1),"back");
+  if(root) return hi("✚","choose")+hi(L(0),"select")+hi(L(1),"back");
+  if(live){
+    if(S.fight.tutorial){                 /* only this step's hands */
+      var step=S.fight.tutorial.step;
+      return [
+        hi("L stick","move"),
+        hi("R stick","aim")+hi(L(7),"fire"),
+        hi(L(1),"dash")+hi(L(0),"jump"),
+        hi(L(6),"swat"),
+        hi(L(2),"lantern"),
+        hi(L(0),"jump ×2"),
+        hi(L(6),"steady")+hi(L(7),"fire"),
+        hi(L(5),"swap")+hi(L(1),"dash")
+      ][step]||"";
+    }
+    var wd=weaponDef();
+    return hi(L(7),"fire")+(wd.guard?hi(L(6),wd.guard.toLowerCase()):hi(L(5),"swap"))+
+      (S.hp<=S.maxhp*.4&&S.tonic?hi(L(3),"tonic ×"+S.tonic):hi(L(1),"dash"));
+  }
+  if(S.mode==="walk"){
+    if(GATESET) return hi("L stick","through a doorway")+hi(L(1),"dash")+hi(L(9),"menu");
+    var near=nearWalkPoint();              /* town bar Kene liked, a touch smaller */
+    return hi(L(0),near?near.label:"jump")+hi(L(1),"dash")+
+      hi("R stick","look")+hi(L(8),"map")+hi(L(9),"menu");
+  }
+  return "";
+}
+function syncPadUi(){
+  var bar=$("padBar"); if(!bar) return;
+  var on=(INPUT_MODE==="pad"||INPUT_MODE==="keys")&&!XR.presenting;
+  var root=on?padUiRoot():null;
+  if(root) ensurePadFocus(root);
+  else if(PAD_EL&&!root) setPadFocus(null);
+  var html=on?padBarHtml():"";
+  bar.hidden=!html;
+  if(html!==PAD_BAR_HTML){ PAD_BAR_HTML=html; bar.innerHTML=html; }
+}
 function pollPad(dt){
   var pads=safeGamepads(), g=null, i;
   for(i=0;i<pads.length;i++) if(pads[i]&&pads[i].connected){ g=pads[i]; break; }
   if(!g){ IN.padX=0; IN.padY=0; return; }
-  SEEN.controller=true; SEEN.padId=g.id||"";
+  SEEN.controller=true; SEEN.padId=g.id||""; PAD_FAMILY=padFamilyOf(g.id);
   var padActive=false;
   for(i=0;i<(g.buttons||[]).length&&!padActive;i++)
     if(g.buttons[i]&&(g.buttons[i].pressed||g.buttons[i].value>.25)) padActive=true;
   for(i=0;i<(g.axes||[]).length&&!padActive;i++)
     if(Math.abs(g.axes[i]||0)>.3) padActive=true;
-  if(padActive) setInputMode("pad");
+  if(padActive){ setInputMode("pad"); ensureAudio(); }
   var dz=function(v){ var a=Math.abs(v||0); return a<.14?0:Math.sign(v)*Math.min(1,(a-.14)/.86); };
-  IN.padX=dz(g.axes[0]); IN.padY=dz(g.axes[1]);
+  /* every button read every frame: a short-circuited press() used to
+     leave stale state behind for the buttons after it */
+  var pressed=[];
+  for(i=0;i<16;i++){
+    var on=!!(g.buttons[i]&&g.buttons[i].pressed);
+    pressed[i]=on&&!padPrev[i]; padPrev[i]=on;
+  }
+  var root=padUiRoot();
   var live=S.mode==="arena"&&S.fight&&S.fight.live;
   var walking=S.mode==="walk";
-  if(live||walking){
+  IN.padX=root?0:dz(g.axes[0]); IN.padY=root?0:dz(g.axes[1]);
+  if((live||walking)&&$("sheet").hidden){
     var rx=dz(g.axes[2]), ry=dz(g.axes[3]);
     var boost=Math.hypot(rx,ry)>.92?1.9:1;              /* snappy, ramped at full deflection */
     P.yaw+=rx*dt*2.5*boost*SET.sens;
     P.pitch=clamp(P.pitch-ry*dt*1.9*boost*SET.sens,-.9,.9);
-    if(live&&g.buttons[7]&&g.buttons[7].value>.25){ IN.firing=true; } else if(padPrev.rt){ IN.firing=false; }
+  }
+  if(live&&!root){
+    if(g.buttons[7]&&g.buttons[7].value>.25) IN.firing=true; else if(padPrev.rt) IN.firing=false;
     padPrev.rt=!!(g.buttons[7]&&g.buttons[7].value>.25);
     var lt=!!(g.buttons[6]&&(g.buttons[6].value>.25||g.buttons[6].pressed));
     if(lt&&!padPrev.lt) beginGuard(); else if(!lt&&padPrev.lt) endGuard();
     padPrev.lt=lt;
+  }else if(padPrev.lt||padPrev.rt){ padPrev.lt=false; padPrev.rt=false; if(root) IN.firing=false; }
+
+  if(pressed[9]&&$("boot").hidden){                    /* Menu, everywhere */
+    if($("sheet").hidden) openSheet("play"); else closeSheet();
+    PAD_EL=null; var r9=padUiRoot(); if(r9) ensurePadFocus(r9);
+    return;
   }
-  var press=function(n){ var on=!!(g.buttons[n]&&g.buttons[n].pressed), was=padPrev[n]; padPrev[n]=on; return on&&!was; };
-  if(press(0)){ if(S.showMap&&S.walk==="chunk") cyclePin(S.chunkX,S.chunkY);
-    else if(live) doJump(); else if(walking){ if(nearWalkPoint()) walkInteract(); else walkJump(); }
-    else { var p=document.querySelector(".btn.primary"); if(p)p.click(); } }
-  if(press(1)||press(4)){ if(walking) walkDash(); else doDash(); }
-  if(press(8)&&walking){ S.showMap=!S.showMap; render(); }
-  if(press(5)&&live) swapWeapon();
-  if(press(2)) doFlash();
-  if(press(3)) drinkTonic();
-  if(press(15)&&S.mode==="map") moveTile();
-  if(press(9)){ if($("sheet").hidden) openSheet("play"); else closeSheet(); }
+  if(root){
+    var ax=g.axes[0]||0, ay=g.axes[1]||0, dir="";
+    if(g.buttons[12]&&g.buttons[12].pressed) dir="up";
+    else if(g.buttons[13]&&g.buttons[13].pressed) dir="down";
+    else if(g.buttons[14]&&g.buttons[14].pressed) dir="left";
+    else if(g.buttons[15]&&g.buttons[15].pressed) dir="right";
+    else if(Math.hypot(ax,ay)>.55) dir=Math.abs(ax)>Math.abs(ay)?(ax>0?"right":"left"):(ay>0?"down":"up");
+    var now=performance.now();
+    if(!dir){ PAD_NAV.dir=""; }
+    else if(dir!==PAD_NAV.dir){ PAD_NAV.dir=dir; PAD_NAV.next=now+380; padMove(dir); }
+    else if(now>=PAD_NAV.next){ PAD_NAV.next=now+150; padMove(dir); }
+    if(!$("sheet").hidden&&pressed[4]) padTabs(-1);
+    if(!$("sheet").hidden&&pressed[5]) padTabs(1);
+    if(pressed[8]&&S.showMap&&$("sheet").hidden){ S.showMap=false; render(); PAD_EL=null; return; }
+    if(pressed[0]) padConfirm();
+    else if(pressed[1]) padBack();
+    return;
+  }
+  PAD_NAV.dir="";
+  if(live){
+    if(pressed[0]) doJump();
+    if(pressed[1]&&S.fight.tutorial) S.fight.tutorial.hiddenStep=S.fight.tutorial.step;
+    if(pressed[1]||pressed[4]) doDash();
+    if(pressed[2]) doFlash();
+    if(pressed[3]) drinkTonic();
+    if(pressed[5]) swapWeapon();
+    return;
+  }
+  if(walking){
+    /* the prompt names the bottom face button; the left face button
+       does it too, because half the games you own put talk there */
+    if(pressed[0]){ if(nearWalkPoint()&&!S.dialog) walkInteract(); else walkJump(); }
+    if(pressed[2]&&nearWalkPoint()&&!S.dialog) walkInteract();
+    if(pressed[1]||pressed[4]) walkDash();
+    if(pressed[3]) drinkTonic();
+    if(pressed[8]){ S.showMap=true; render(); PAD_EL=null; ensurePadFocus(padUiRoot()); }
+    return;
+  }
+  if(pressed[15]&&S.mode==="map") moveTile();
 }
 
 /* ---------------- full screen, rotation, no browser scrolling ---------- */
@@ -4286,11 +5129,13 @@ document.addEventListener("touchmove",function(ev){
 },{passive:false});
 document.addEventListener("gesturestart",function(ev){ ev.preventDefault(); });
 document.addEventListener("pointerdown",function(ev){
+  if(document.body.classList.contains("photomode")){
+    document.body.classList.remove("photomode"); paused=false; return; }
   if(ev.pointerType==="touch"||ev.pointerType==="pen"){ SEEN.touch=true; setInputMode("touch"); }
-  else SEEN.mouse=true;
+  else { SEEN.mouse=true; setInputMode("mouse"); }
   ensureAudio();
 });
-window.addEventListener("gamepadconnected",function(e){ SEEN.controller=true; SEEN.padId=e.gamepad.id||""; });
+window.addEventListener("gamepadconnected",function(e){ SEEN.controller=true; SEEN.padId=e.gamepad.id||""; PAD_FAMILY=padFamilyOf(e.gamepad.id); toast("Controller ready · "+padLabel(0)+" talks and confirms · "+padLabel(9)+" menu"); });
 
 /* ---------------- procedural sound: no files, started on a tap ---------------- */
 var AC=null, MASTER=null, AMBIENT=null;
@@ -4359,7 +5204,7 @@ function noiseHit(dur,vol,freq,delay){
    fight is distorted bass and hard drums that thicken with the combo,
    patterns shifting bar to bar so it never sits in one loop. The
    Warden drops it lower and meaner. Mute and volume rule it all. */
-var MUS={step:0,next:0,timer:null};
+var MUS={step:0,next:0,timer:null,cur:null,from:null,target:null};
 function midi(n){ return 440*Math.pow(2,(n-69)/12); }
 var DIST=null;
 function distCurve(){
@@ -4393,13 +5238,48 @@ function kick(vol,delay){
   tone(150,38,.22,"sine",vol,delay);
   noiseHit(.03,vol*.35,3200,delay);
 }
+/* Layered adaptive music. One gritty D-minor theme at one tempo,
+   never restarted per chunk or fight: layers fade in and out on bar
+   boundaries, crossfading across the bar. Town is sparse pad and
+   bass, the wilds add a pulse, enemies near add percussion, combat
+   brings distorted bass and drums, elites or the Warden add a lead
+   and extra rhythm, low health adds a quiet tension pulse kept well
+   under the warning sounds. Voices are capped by construction:
+   pad once a bar, the rest single short voices per eighth. */
+function musicIntensity(){
+  var L={pad:0,bass:0,pulse:0,perc:0,drums:0,lead:0,tension:0,combo:0,river:0,night:0,calm:0,phase:0};
+  var f=S.fight, fight=S.mode==="arena"&&f&&f.live;
+  if(fight){
+    L.pad=.35; L.bass=.5; L.pulse=.55; L.perc=.7; L.drums=f.tutorial?.65:1;
+    if(f.enemies.some(function(e){ return e.elite||e.type==="warden"; })) L.lead=1;
+    var w=f.enemies.filter(function(e){ return e.type==="warden"; })[0];
+    if(w){ L.phase=w.hp>w.max*.66?1:w.hp>w.max*.33?2:3;
+      if(L.phase>=2) L.perc=1; if(L.phase===3){ L.tension=Math.max(L.tension,.55); L.pulse=.85; } }
+    L.combo=Math.min(1,(MUS.comboLvl||0)/3);
+    if(S.hp<=S.maxhp*.3&&SET.heartbeat) L.tension=Math.max(L.tension,.8);
+    if(f.slow>0){ L.drums*=.35; L.perc*=.35; }
+  }else if(S.mode==="walk"&&S.walk==="chunk"){
+    L.pad=.8; L.bass=.7; L.pulse=1;
+    var near=(G.roamers||[]).some(function(r){ return Math.hypot(r.x-P.x,r.z-P.z)<11; });
+    if(near) L.perc=.85;
+    var c=chunkCell(S.chunkX,S.chunkY);
+    if(c&&(c.x===2||c.x===3)) L.river=1;
+    if(c&&c.time==="night") L.night=1;
+    if(S.hp<=S.maxhp*.3&&SET.heartbeat) L.tension=.5;
+  }else{
+    L.pad=1; L.bass=.6;
+    L.calm=Math.min(1,(S.loop+S.townChanges/3+(S.bossChoice?1:0))/3);
+    if(S.stage===4) L.pulse=.35;
+  }
+  return L;
+}
 function startMusic(){
   if(MUS.timer) return;
   MUS.next=AC.currentTime+.1;
   MUS.timer=setInterval(function(){
     if(!AC||AC.state!=="running"||SET.muted) { MUS.next=AC?AC.currentTime+.1:0; return; }
     var fight=S.mode==="arena"&&S.fight&&S.fight.live;
-    var tempo=fight?146:78, spb=60/tempo/2;      /* eighth notes */
+    var spb=60/128/2;      /* one tempo, eighth notes: layers move, the theme never restarts */
     while(MUS.next<AC.currentTime+.28){
       var delay=Math.max(0,MUS.next-AC.currentTime);
       if(SET.music) musicStep(MUS.step,delay,fight);
@@ -4410,46 +5290,96 @@ function startMusic(){
 }
 function musicStep(s,delay,fight){
   var bar=Math.floor(s/8), beat=s%8;
-  /* D minor, mostly home, dropping out from under you — never a hymn
-     progression, and the order shifts so bars do not repeat flat. */
+  if(!MUS.cur){ MUS.cur=musicIntensity(); MUS.from=MUS.cur; MUS.target=MUS.cur; }
+  if(beat===0){
+    var f0=S.fight, combo=(S.mode==="arena"&&f0&&f0.live)?f0.combo:0;
+    var want=combo>=18?3:combo>=10?2:combo>=5?1:0;
+    MUS.comboLvl=MUS.comboLvl||0;
+    if(want>MUS.comboLvl) MUS.comboLvl=want;
+    else if(combo===0&&MUS.comboLvl>0) MUS.comboLvl--;   /* one instrument drops per bar, never the whole band */
+    MUS.cur=MUS.target; MUS.from=MUS.cur; MUS.target=musicIntensity(); }
+  var t=beat/8, L={};
+  Object.keys(MUS.target).forEach(function(k){ L[k]=MUS.from[k]+(MUS.target[k]-MUS.from[k])*t; });
+  var duck=(SET.musicVol==null?.85:SET.musicVol);
+  if(fight&&S.fight.slow>0) duck*=.35;                       /* perfect dodge ducks the band */
+  if(MUS.duckT&&performance.now()<MUS.duckT) duck*=.45;      /* warnings cut through */
+  Object.keys(L).forEach(function(k){ if(k!=="phase") L[k]*=duck; });
   var roots=[38,38,34,36,38,33,34,31];
   var root=roots[bar%8];
   var boss=fight&&S.fight.enemies.some(function(e){ return e.type==="warden"; });
   if(boss) root-=2;
-  if(fight){
-    var heat=clamp(.5+S.fight.enemies.length*.07+S.fight.combo*.018,.5,1.2);
-    if(S.fight.slow>0) heat*=.3;
-    /* distorted bass: syncopated, pattern changes with the bar */
+  /* pad: the theme's floor, once a bar */
+  if(L.pad>.02&&beat===0){
+    synth(root+12,.05*L.pad,delay,2.0,520);
+    tone(midi(root-12),midi(root-12),2.0,"sine",.05*L.pad,delay);
+    if(bar%4===2) synth(root+19,.026*L.pad,delay,2.0,640);
+  }
+  /* sparse bass */
+  if(L.bass>.02&&(beat===0||beat===6)) synth(root,.09*L.bass,delay,.5,420);
+  /* wilds pulse: eighth-note synth, quiet */
+  if(L.pulse>.02){
+    var pn=[0,12,0,15,0,12,18,15][beat];
+    tone(midi(root+12+pn),midi(root+12+pn),.16,"square",.018*L.pulse,delay);
+  }
+  /* enemies near: dry percussion */
+  if(L.perc>.02){
+    if(beat%2===1) noiseHit(.04,.05*L.perc,7200,delay);
+    if(beat===4) noiseHit(.1,.07*L.perc,1500,delay);
+    if(bar%4===3&&beat===7) noiseHit(.16,.05*L.perc,600,delay);
+  }
+  /* combat: distorted bass and hard drums */
+  if(L.drums>.02){
+    var heat=fight?clamp(.65+S.fight.enemies.length*.05+S.fight.combo*.014,.65,1.15):.8;
     var bassPats=[[0,-1,0,0,-1,0,3,-1],[0,0,-1,0,6,-1,0,3],
                   [0,-1,-1,0,-1,10,0,-1],[0,0,0,-1,3,0,-1,6]];
     var bn=bassPats[bar%4][beat];
-    if(bn>=0) synth(root+bn,.16*heat,delay,.24,640+heat*500);
-    /* hard drums */
-    if(beat===0||beat===4||(bar%4===3&&beat===7)) kick(.3*heat,delay);
-    if(beat===2||beat===6){ noiseHit(.13,.16*heat,1800,delay); tone(190,120,.07,"square",.05*heat,delay); }
-    if(beat%2===1) noiseHit(.035,.05*heat,8200,delay);
-    if(heat>.85&&beat%2===0) noiseHit(.025,.03*heat,9800,delay+60/146/4);
-    /* synth stabs, sparse and off the beat, hotter as the combo climbs */
+    if(bn>=0) synth(root+bn,.15*heat*L.drums,delay,.24,640+heat*500);
+    if(beat===0||beat===4||(bar%4===3&&beat===7)) kick(.28*heat*L.drums,delay);
+    if(beat===2||beat===6){ noiseHit(.13,.14*heat*L.drums,1800,delay); tone(190,120,.07,"square",.045*heat*L.drums,delay); }
+    if(bar%8===7&&beat===0) noiseHit(.5,.05*heat*L.drums,420,delay);
+  }
+  /* elites / boss: lead stabs and an extra rhythm */
+  if(L.lead>.02){
     var stabs=[12,-1,-1,15,-1,18,-1,-1,-1,-1,12,-1,20,-1,15,-1,
                12,-1,18,-1,-1,-1,22,20,-1,15,-1,-1,12,-1,-1,6];
     var sn=stabs[s%32];
-    if(sn>=0&&(heat>.62||beat===0)) synth(root+24+sn-12,.055*heat,delay,.18,2600);
-    if(bar%8===7&&beat===0) noiseHit(.5,.06*heat,420,delay);   /* metal groan at the turn */
-    if(boss&&beat===0) synth(root-2,.2,delay,.9,380);
-  }else{
-    /* sparse and tense: sub drone, rare detuned notes, long silences */
-    if(s%32===0){
-      synth(root,.07,delay,5.2,300);
-      tone(midi(root-12),midi(root-12),5.2,"sine",.05,delay);
-    }
-    if(s%32===16) synth(root+7,.035,delay,3.4,420);
-    var sparse=[-1,-1,-1,12,-1,-1,-1,-1,-1,18,-1,-1,-1,-1,15,-1,
-                -1,-1,-1,-1,6,-1,-1,-1,-1,-1,12,-1,-1,-1,-1,-1];
-    var en=sparse[s%32];
-    if(en>=0&&bar%2===0) synth(root+12+en,.04,delay,1.4,1400);
-    if(s%64===40) noiseHit(.7,.025,340,delay);                 /* something far off, metal on metal */
-    if(S.stage===4&&s%32===8) synth(root+12,.045,delay,2.2,900); /* the grid, humming again */
+    if(sn>=0) synth(root+12+sn,.055*L.lead,delay,.2,2600);
+    if(beat%2===0) noiseHit(.025,.035*L.lead,9800,delay+60/128/4);
+    if(boss&&beat===0) synth(root-2,.16*L.lead,delay,.9,380);
   }
+  /* combo instruments: arp, then hats, then a high stab */
+  if(L.combo>.02){
+    var an=[24,27,31,27,24,31,34,31][beat];
+    tone(midi(root+an),midi(root+an),.14,"triangle",.03*L.combo,delay);
+    if(L.combo>.3&&beat%2===1) noiseHit(.025,.03*L.combo,11000,delay+60/128/4);
+    if(L.combo>.6&&beat===6) synth(root+36,.035*L.combo,delay,.16,3200);
+  }
+  /* at most two enemy motifs at once, by priority */
+  if(fight&&L.drums>.02){
+    var present=["warden","shade","guard","hound"].filter(function(ty){
+      return S.fight.enemies.some(function(e){ return e.type===ty; }); }).slice(0,2);
+    present.forEach(function(ty){
+      if(ty==="warden"&&beat===0) synth(root+6,.07*L.drums,delay,.6,700);
+      if(ty==="shade"&&(beat===3||beat===7)) tone(midi(root+31),midi(root+30),.18,"sine",.035*L.drums,delay);
+      if(ty==="guard"&&beat===4) noiseHit(.09,.06*L.drums,900,delay);
+      if(ty==="hound"&&beat===7) tone(midi(root+12),midi(root+10),.1,"sawtooth",.025*L.drums,delay);
+    });
+  }
+  /* river wash and night air, same theme underneath */
+  if(L.river>.02&&beat===0) noiseHit(1.8,.035*L.river,500,delay);
+  if(L.night>.02&&s%16===10) tone(midi(root+36),midi(root+36),.8,"sine",.02*L.night,delay);
+  /* town upgrades earn permanent calm instruments */
+  if(L.calm>.02){
+    var cn=[12,-1,19,-1,24,-1,19,-1][beat];
+    if(cn>=0) tone(midi(root+cn),midi(root+cn),.5,"triangle",.035*L.calm,delay);
+    if(L.calm>.5&&beat===4) synth(root+24,.025*L.calm,delay,.8,1200);
+  }
+  /* boss phases: meaner each third */
+  if(L.phase>=2&&beat%2===1) noiseHit(.03,.04*duck,9000,delay+60/128/4);
+  if(L.phase>=3&&(beat===2||beat===6)) synth(root+6,.08*duck,delay,.2,900);
+  /* low health: a heartbeat under everything, never over warnings */
+  if(L.tension>.02&&(beat===0||beat===1))
+    tone(58,42,.16,"sine",(beat?0.05:0.09)*L.tension,delay);
 }
 function guidePing(delay){
   /* a radio ping you can steer by: pan is the direction, pitch is the distance */
@@ -4487,9 +5417,17 @@ function ambienceStep(s,delay,fight){
   if((S.loc==="thicket"||S.loc==="road")&&s%53===20) noiseHit(.5,.02,600,delay);
   if(S.mode==="walk"&&S.walk==="town"&&s%16===8) noiseHit(.08,.03,2400,delay); /* Finn's hammer, far off */
 }
+var SFX_CAP={};
+function enemySfx(type){
+  var now=performance.now();
+  if(now-(SFX_CAP[type]||0)<650) return;      /* signatures, not a choir */
+  SFX_CAP[type]=now;
+  sfx(type==="hound"?"lunge":type==="shade"?"eshot":type==="guard"?"clang":"ring");
+}
 function sfx(kind){
+  if(kind==="warn"||kind==="horn"||kind==="hurt"||kind==="telegraph") MUS.duckT=performance.now()+380;
   if(!AC||AC.state!=="running"||SET.muted) return;
-  if(kind==="shot"){ tone(980,220,.13,"sawtooth",.09); noiseHit(.09,.16,2600); return; }
+  if(kind==="shot"){ tone(midi(74),midi(50),.13,"sawtooth",.09); noiseHit(.09,.16,2600); return; }
   if(kind==="hit"){ tone(260,150,.09,"square",.11); noiseHit(.07,.1,1200); return; }
   if(kind==="clang"){ tone(1240,1180,.22,"triangle",.12); tone(1860,1720,.16,"sine",.07); return; }
   if(kind==="eshot"){ tone(1480,620,.24,"sine",.07); return; }
@@ -4498,8 +5436,8 @@ function sfx(kind){
   if(kind==="double"){ noiseHit(.14,.1,700); tone(180,420,.16,"sawtooth",.06); return; }
   if(kind==="ability"){ synth(38,.14,0,.4,900); synth(50,.09,.07,.34,1800); noiseHit(.08,.06,3600,.07); return; }
   if(kind==="blocked"){ tone(147,110,.2,"triangle",.09); return; }
-  if(kind==="rifle"){ tone(196,65,.34,"sawtooth",.14); tone(1175,587,.4,"sine",.09); noiseHit(.16,.18,900); return; }
-  if(kind==="twin"){ tone(1320,660,.07,"triangle",.06); noiseHit(.05,.07,3200); return; }
+  if(kind==="rifle"){ tone(midi(50),midi(26),.34,"sawtooth",.14); tone(midi(86),midi(74),.4,"sine",.09); noiseHit(.16,.18,900); return; }
+  if(kind==="twin"){ tone(midi(86),midi(74),.07,"triangle",.06); noiseHit(.05,.07,3200); return; }
   if(kind==="swat"){ noiseHit(.13,.12,1800); tone(520,880,.1,"sine",.05); return; }
   if(kind==="reflect"){ tone(784,1568,.18,"sine",.11); tone(1240,1860,.14,"triangle",.07,.02); return; }
   if(kind==="swap"){ tone(440,660,.08,"triangle",.07); noiseHit(.06,.06,2400); return; }
@@ -5806,12 +6744,13 @@ function drawXrWalkHud(){
   }else{
     var p=nearWalkPoint(), o=objective();
     g.fillStyle="#f2f0eb"; g.font="800 40px 'Alegreya Sans SC', sans-serif";
-    g.fillText(p?p.label:(S.walk==="town"?"Emberwick":"The road east"),x,72,720);
+    g.fillText(p?p.label:(S.walk==="town"?"Emberwick":"The road east"),x,72,440);
     g.fillStyle="#aebbd2"; g.font="400 28px 'Alegreya Sans', sans-serif";
-    g.fillText(p?"Trigger to talk / go · "+p.sub:o[1],x,124,720);
+    wrapXr(g,p?"Trigger to talk / go · "+p.sub:o[1],x,118,430,34,160);
     g.font="400 24px 'Alegreya Sans', sans-serif"; g.fillStyle="#93a3bd";
-    g.fillText("Left stick walks · squeeze dash, then jump · B/Y map · walk through doorways",x,172,720);
+    g.fillText("B/Y big map",x,182,430);
   }
+  if(!S.dialog) drawMinimap(g,492,16,282,168);
   XR.hudExit={x:788,y:42,w:196,h:116};
   rr(g,XR.hudExit.x,XR.hudExit.y,XR.hudExit.w,XR.hudExit.h,20);
   g.fillStyle="#241a0c"; g.fill(); g.strokeStyle="#ff8a2a"; g.lineWidth=3; g.stroke();
@@ -5829,7 +6768,7 @@ function drawXrHud(){
   g.font="700 34px 'Alegreya Sans', sans-serif"; g.fillStyle="#ffb59a";
   g.fillText("♥ "+Math.max(0,S.hp)+"/"+S.maxhp,40,122);
   g.fillStyle="#d3dbe9";
-  g.fillText((f.waveWait>0?"wave cleared · +2":f.enemies.length+(f.enemies.length===1?" enemy left":" enemies left"))+
+  g.fillText((f.waveWait>0?"wave cleared":f.enemies.length+(f.enemies.length===1?" enemy left":" enemies left"))+
     (S.tonic?"  ·  tonic ×"+S.tonic:"")+"  ·  "+weaponDef().name+
     (weaponDef().id==="rifle"?(isSteadied()?" · steadied":" · other hand up"):""),230,122,540);
   g.font="400 25px 'Alegreya Sans', sans-serif"; g.fillStyle="#93a3bd";
@@ -5909,7 +6848,8 @@ function updateXR(dt){
   if(S.mode==="walk"&&!S.panel&&!S.showMap){
     XR.panel.visible=false; XR.hud.visible=true;
     var p=nearWalkPoint();
-    var wkey=["walk",S.walk,p?p.id:"",S.dialog?S.dialog.who+S.dialog.i:"",GATESET?GATESET.title:"",S.hp,S.stage].join("|");
+    var wkey=["walk",S.walk,S.chunkX,S.chunkY,Math.round(P.x/2),Math.round(P.z/2),Math.round(P.yaw*4),
+      p?p.id:"",S.dialog?S.dialog.who+S.dialog.i:"",GATESET?GATESET.title:"",S.hp,S.stage].join("|");
     if(wkey!==XR.hudKey){ XR.hudKey=wkey; drawXrWalkHud(); }
     placeXr(XR.hud,2.3,.52,1.35,dt);
     return;
@@ -6007,6 +6947,8 @@ function frame(now){
     }
     ensureScene();
     if(XR.presenting) pollXR(dt); else pollPad(dt);
+    syncPadUi(); syncMinimap();
+    if(!S.intro&&!paused) S.runTime=(S.runTime||0)+dt;
     updateFight(dt); updateWalk(dt); updateFX(dt);
     S.flash=Math.max(0,(S.flash||0)-dt*2.6);
     S.shake=Math.max(0,(S.shake||0)-dt);
@@ -6106,6 +7048,8 @@ window.GameDemo={state:function(){return S},player:P,input:IN,fire:fire,
   xr:XR,xrDiagnostics:xrDiagnostics,enterVR:enterVR,showVrDiag:showVrDiag,
   safeGamepads:safeGamepads,padBlocked:function(){return PAD_BLOCKED},pollPad:pollPad,
   inputMode:function(){return INPUT_MODE},setInputMode:setInputMode,
+  padLabel:padLabel,padUiRoot:padUiRoot,padMove:padMove,padConfirm:padConfirm,padBack:padBack,
+  syncPadUi:syncPadUi,nearWalkPoint:nearWalkPoint,walkInteract:walkInteract,
   xrContent:xrContent,updateXR:updateXR,settings:SET,openSheet:openSheet,
   startTutorial:startTutorial,makeSaveCode:makeSaveCode,loadSaveCode:loadSaveCode,
   doJump:doJump,doDash:doDash,doFlash:doFlash,shieldBlocks:shieldBlocks,perf:PERF,
@@ -6115,7 +7059,8 @@ window.GameDemo={state:function(){return S},player:P,input:IN,fire:fire,
   wildsMap:wildsMap,chunkGates:chunkGates,enterChunk:enterChunk,enterWalk:enterWalk,
   cyclePin:cyclePin,rumorFor:rumorFor,mapSeedCode:mapSeedCode,playSeedCode:playSeedCode,
   bossPatternDef:bossPatternDef,downed:downed,endRunByDeath:endRunByDeath,
-  buildWalkObjects:buildWalkObjects,updateWalk:updateWalk,talk:talk,mapHtml:mapHtml};
+  buildWalkObjects:buildWalkObjects,updateWalk:updateWalk,talk:talk,mapHtml:mapHtml,
+  musicIntensity:musicIntensity,music:function(){return MUS},walkPoints:walkPoints,hurtPlayer:hurtPlayer,diffDef:diffDef,aimAtPlayer:aimAtPlayer};
 
 
 /* ---------- home-screen widget ----------
