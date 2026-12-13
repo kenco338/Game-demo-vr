@@ -7822,7 +7822,7 @@ function playHtml(){
     '<button class="btn" data-act="quit">Quit</button></div>';
 }
 function advancedHtml(){
-  return '<h3>Advanced</h3>'+
+  return ''+
     setRow("workout","Workout mode","Optional movement prompts.",sel("workout",[["false","Off"],["true","On"]]))+
     setRow("advancedExtras","Photo and mirror extras","Hidden unless turned on here.",sel("advancedExtras",[["false","Off"],["true","On"]]))+
     setRow("eyeHeight","Height calibration","Eye height in metres.",slider("eyeHeight",1.2,1.95,.01,function(v){return Number(v).toFixed(2)+" m";}))+
