@@ -13275,5 +13275,157 @@ function startGame(){
    hold the page blank. */
 requestAnimationFrame(function(){ setTimeout(startGame,0); });
 </script>
+<script>
+/* Deploy-layer autosave for the GitHub VR copy. Per-device browser
+   storage, reusing the game's own validated WILD1 save code.
+   Links only for other apps: no private data in this file. */
+(function(){
+"use strict";
+var KEY="wild-autosave-v1", BAK="wild-autosave-v1-backup";
+var APPS=[["Hub","https://kene-vr-hub.kenco338.workers.dev"],
+["Chelsea","https://tiny-forest-2725.kenco338.workers.dev"],
+["Control","https://quiet-dawn-bfd0.kenco338.workers.dev"],
+["Creation","https://creation-vr.kenco338.workers.dev"]];
+function store(){ try{ var s=window.localStorage; s.getItem(KEY); return s; }catch(e){ return null; } }
+function validCode(c){
+  try{
+    if(!c||String(c).indexOf("WILD1.")!==0) return false;
+    var d=JSON.parse(decodeURIComponent(escape(atob(String(c).slice(6)))));
+    return !!(d&&d.s&&typeof d.s.seed==="number"&&isFinite(d.s.seed));
+  }catch(e){ return false; }
+}
+function readKey(k){
+  var s=store(); if(!s) return null;
+  try{ var d=JSON.parse(s.getItem(k)||"null");
+    if(d&&d.slots&&typeof d.slots==="object") return d; }catch(e){}
+  return null;
+}
+function load(){
+  var d=readKey(KEY);
+  if(d&&Object.keys(d.slots).some(function(n){return d.slots[n]&&validCode(d.slots[n].code);})) return d;
+  var b=readKey(BAK);
+  if(b) return b;
+  return d||{v:1,active:1,slots:{}};
+}
+function write(d){
+  var s=store(); if(!s) return false;
+  try{
+    var old=s.getItem(KEY);
+    if(old&&readKey(KEY)) s.setItem(BAK,old);
+    s.setItem(KEY,JSON.stringify(d)); return true;
+  }catch(e){ return false; }
+}
+function pacific(t){
+  try{ return new Date(t).toLocaleString("en-US",{timeZone:"America/Los_Angeles",
+    month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+" Pacific"; }
+  catch(e){ return new Date(t).toLocaleString(); }
+}
+function game(){ return window.GameDemo||null; }
+function inAdventure(){
+  var g=game(); if(!g||!g.state) return false;
+  var S=g.state();
+  if(!S||S.intro) return false;
+  if(S.fight&&(S.fight.range||S.fight.tutorial)) return false;
+  if(S.arena==="range"||S.arena==="tutorial") return false;
+  return true;
+}
+var lastCode="";
+function saveNow(force){
+  if(!inAdventure()) return false;
+  var g=game(), code;
+  try{ code=g.makeSaveCode(); }catch(e){ return false; }
+  if(!validCode(code)) return false;
+  if(!force&&code===lastCode) return true;
+  var d=load(), S=g.state();
+  d.v=1; d.active=d.active||1;
+  d.slots[d.active]={code:code,at:Date.now(),
+    hp:typeof S.hp==="number"?S.hp:null,
+    place:String(S.loc||S.walk||S.mode||"Adventure")};
+  if(write(d)){ lastCode=code; paintSaved(); return true; }
+  return false;
+}
+function slot(){ var d=load(); return d.slots[d.active||1]||null; }
+function continueGame(n){
+  var d=load(); if(n) d.active=n;
+  var s=d.slots[d.active||1];
+  if(!s||!validCode(s.code)){
+    var b=readKey(BAK); s=b&&b.slots[(b.active||1)];
+    if(!s||!validCode(s.code)) return false;
+  }
+  write(d);
+  try{ game().loadSaveCode(s.code); lastCode=s.code; return true; }
+  catch(e){
+    var bk=readKey(BAK), bs=bk&&bk.slots[(bk.active||1)];
+    if(bs&&validCode(bs.code)){ try{ game().loadSaveCode(bs.code); return true; }catch(e2){} }
+    return false;
+  }
+}
+function el(html){ var d=document.createElement("div"); d.innerHTML=html; return d.firstChild; }
+function paintSaved(){
+  var n=document.getElementById("wildSaved"), s=slot();
+  if(n&&s) n.textContent="Saved "+pacific(s.at);
+}
+function appsHtml(){
+  return '<div id="wildApps" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'+
+    APPS.map(function(a){ return '<button type="button" class="btn" data-wild-app="'+a[1]+'">'+a[0]+'</button>'; }).join("")+
+    '<span id="wildSaved" style="align-self:center;font-size:13px;opacity:.85"></span></div>';
+}
+function wire(root){
+  root.querySelectorAll("[data-wild-app]").forEach(function(b){
+    b.onclick=function(){ saveNow(true); window.location.href=b.getAttribute("data-wild-app"); };
+  });
+  paintSaved();
+}
+function inject(){
+  if(!game()) return;
+  var intro=document.querySelector(".intropanel");
+  if(intro&&!document.getElementById("wildContinue")){
+    var d=load(), s=slot(), box=document.createElement("div"); box.id="wildContinue";
+    if(s&&validCode(s.code)){
+      box.innerHTML='<div class="row"><button class="btn primary" id="wildGo" style="flex:1;font-size:20px">Continue</button></div>'+
+        '<p id="wildSaved" style="margin:6px 0"></p>'+
+        '<div style="display:flex;gap:8px">'+[1,2,3].map(function(n){
+          return '<button type="button" class="btn" data-wild-slot="'+n+'">Adventure '+n+(d.slots[n]?"":" · empty")+'</button>';
+        }).join("")+'</div>';
+      intro.insertBefore(box,intro.children[2]||null);
+      box.querySelector("#wildGo").onclick=function(){ continueGame(); };
+      box.querySelectorAll("[data-wild-slot]").forEach(function(b){
+        b.onclick=function(){
+          var n=+b.getAttribute("data-wild-slot"), dd=load(); dd.active=n; write(dd);
+          if(dd.slots[n]&&validCode(dd.slots[n].code)) continueGame(n);
+          else { var c=document.getElementById("wildContinue"); if(c)c.remove(); }
+        };
+      });
+    }else{
+      box.innerHTML='<p id="wildSaved"></p>'; intro.appendChild(box);
+    }
+    var apps=el(appsHtml()); intro.appendChild(apps); wire(intro); paintSaved();
+  }
+  var sheet=document.getElementById("sheet");
+  if(sheet&&!sheet.hidden&&!sheet.querySelector("#wildApps")){
+    var a=el(appsHtml()); sheet.appendChild(a); wire(sheet);
+    var sv=document.createElement("button"); sv.className="btn"; sv.textContent="Save now";
+    sv.onclick=function(){ saveNow(true); paintSaved(); }; a.insertBefore(sv,a.firstChild);
+  }
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest('[data-act="begin"],[data-act="newrun"],[data-act="reroll"]');
+  if(b&&slot()&&validCode(slot().code)&&!b.dataset.wildOk){
+    if(!window.confirm("Start a new game? Your saved Adventure stays in its slot until you save over it.")){
+      e.preventDefault(); e.stopPropagation(); return;
+    }
+    b.dataset.wildOk="1";
+  }
+  if(e.target.closest&&e.target.closest('#pauseBtn,[data-act="quit"],[data-act="tab"]')) setTimeout(function(){saveNow(true);},0);
+},true);
+setInterval(function(){ saveNow(false); inject(); },4000);
+setInterval(inject,600);
+window.addEventListener("pagehide",function(){ saveNow(true); });
+window.addEventListener("beforeunload",function(){ saveNow(true); });
+document.addEventListener("visibilitychange",function(){ if(document.hidden) saveNow(true); });
+window.WildAutosave={save:saveNow,load:load,continueGame:continueGame,valid:validCode,slot:slot};
+})();
+
+</script>
 </body>
 </html>
