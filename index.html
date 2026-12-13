@@ -13557,5 +13557,110 @@ window.WildAutosave={save:saveNow,load:load,continueGame:continueGame,
 })();
 </script>
 <!-- wild-autosave:end -->
+<!-- wild-whats-new:start -->
+<script>
+/* What's new, title menu only: a small collapsed bar, never a forced
+   panel. The menu stays usable; expanding, collapsing and "Got it" are
+   remembered in this layer's own storage key, which never reads or
+   writes the Adventure save keys. Bump VERSION and rewrite the lists
+   when a build lands; only real, landed changes. */
+(function(){
+"use strict";
+var VERSION="2026-12-13-1", KEY="wild-whats-new-seen";
+var TOP=[
+ {t:"Three Adventures",d:"Keep three separate journeys. Continue picks up the one you chose.",go:"slots"},
+ {t:"Pick your pace",d:"Story, Normal, or Hard — right on this menu, before you play.",go:"diff"},
+ {t:"Your other places",d:"Hub, Chelsea, Control, and Creation are one tap from here.",go:"apps"}];
+var ALL=[
+ "Three Adventure spots, with Continue on the menu.",
+ "Story, Normal, and Hard, chosen before you play.",
+ "Hub, Chelsea, Control, and Creation from the menu and pause.",
+ "A small map in the corner while you explore — tap it for the big one.",
+ "\"Save now\" in the pause menu.",
+ "A tidier Advanced screen."];
+var memory=null;
+function state(){
+  if(memory) return memory;
+  var s=null;
+  try{
+    var raw=window.localStorage.getItem(KEY);
+    if(raw===VERSION) s={v:VERSION,expanded:false,seen:true,all:false};
+    else if(raw) s=JSON.parse(raw);
+  }catch(e){}
+  if(!s||s.v!==VERSION) s={v:VERSION,expanded:false,seen:false,all:false};
+  memory={v:VERSION,expanded:!!s.expanded,seen:!!s.seen,all:!!s.all};
+  return memory;
+}
+function save(){ try{ window.localStorage.setItem(KEY,JSON.stringify(memory)); }catch(e){} }
+function point(kind){
+  var el=kind==="slots"?document.getElementById("wildContinue")
+        :kind==="diff"?document.querySelector(".diffrow")
+        :document.querySelector("#wildContinue .wildApps");
+  if(!el) return;
+  el.scrollIntoView({block:"nearest"});
+  var old=el.style.outline; el.style.outline="3px solid #ff8a2a";
+  el.style.outlineOffset="4px"; el.style.borderRadius="10px";
+  setTimeout(function(){ el.style.outline=old; },2600);
+  var b=el.querySelector("button"); if(b) b.focus();
+}
+function render(){
+  var intro=document.querySelector(".intropanel");
+  if(!intro) return;
+  var s=state(), old=document.getElementById("wildNews");
+  if(old) old.remove();
+  var n=document.createElement("div"); n.id="wildNews";
+  n.style.cssText="border:1px solid #ff8a2a;border-radius:12px;"+
+    "background:rgba(255,138,42,.10);padding:6px 8px 6px 14px;margin:10px 0 2px";
+  var bar='<div style="display:flex;align-items:center;gap:8px;min-height:36px">'+
+    "<b style=\"flex:1\">What's new</b>"+
+    (s.seen?"":'<span id="wildNewsBadge" style="background:#ff7a1a;color:#23160a;'+
+      'font-weight:800;font-size:12px;border-radius:999px;padding:2px 9px">3 things</span>')+
+    '<button type="button" class="btn" id="wildNewsToggle" aria-expanded="'+s.expanded+'">'+
+    (s.expanded?"Hide":"Show")+"</button></div>";
+  var body="";
+  if(s.expanded){
+    body='<div id="wildNewsBody" style="padding:2px 6px 8px 0">'+(s.all
+      ? '<ul style="margin:8px 0 4px;padding-left:20px;line-height:1.55">'+
+        ALL.map(function(x){ return "<li>"+x+"</li>"; }).join("")+"</ul>"
+      : TOP.map(function(f){
+          return '<div style="margin:12px 0"><b>'+f.t+"</b>"+
+            '<p style="margin:3px 0 6px;font-size:15px">'+f.d+"</p>"+
+            '<button type="button" class="btn" data-news-go="'+f.go+'">Try it</button></div>';
+        }).join(""))+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">'+
+      '<button type="button" class="btn primary" id="wildNewsGot" style="flex:1">Got it</button>'+
+      '<button type="button" class="btn" id="wildNewsAll">'+(s.all?"Top 3":"All changes")+"</button>"+
+      '<button type="button" class="btn" id="wildNewsLater">Later</button></div></div>';
+  }
+  n.innerHTML=bar+body;
+  var p=intro.querySelector("p");
+  if(p&&p.nextSibling) intro.insertBefore(n,p.nextSibling);
+  else if(p) intro.appendChild(n);
+  else intro.insertBefore(n,intro.firstChild);
+  n.querySelector("#wildNewsToggle").onclick=function(){
+    s.expanded=!s.expanded; save(); render();
+  };
+  n.querySelectorAll("[data-news-go]").forEach(function(b){
+    b.onclick=function(){
+      var kind=b.getAttribute("data-news-go");
+      s.seen=true; s.expanded=false; s.all=false; save(); render(); point(kind);
+    };
+  });
+  var got=n.querySelector("#wildNewsGot");
+  if(got) got.onclick=function(){ s.seen=true; s.expanded=false; s.all=false; save(); render(); };
+  var later=n.querySelector("#wildNewsLater");
+  if(later) later.onclick=function(){ s.expanded=false; save(); render(); };
+  var all=n.querySelector("#wildNewsAll");
+  if(all) all.onclick=function(){ s.all=!s.all; save(); render(); };
+}
+function tick(){
+  /* Title menu only, inline: it cannot block the game or the menu. */
+  if(document.querySelector(".intropanel")&&!document.getElementById("wildNews")) render();
+}
+setInterval(tick,600);
+window.WildNews={render:render,version:VERSION};
+})();
+</script>
+<!-- wild-whats-new:end -->
 </body>
 </html>
