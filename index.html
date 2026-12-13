@@ -13611,7 +13611,7 @@ function render(){
   var n=document.createElement("div"); n.id="wildNews";
   n.style.cssText="border:1px solid #ff8a2a;border-radius:12px;"+
     "background:rgba(255,138,42,.10);padding:6px 8px 6px 14px;margin:10px 0 2px";
-  var bar='<div style="display:flex;align-items:center;gap:8px;min-height:36px">'+
+  var bar='<div id="wildNewsBar" style="display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer">'+
     "<b style=\"flex:1\">What's new</b>"+
     (s.seen?"":'<span id="wildNewsBadge" style="background:#ff7a1a;color:#23160a;'+
       'font-weight:800;font-size:12px;border-radius:999px;padding:2px 9px">3 things</span>')+
@@ -13625,7 +13625,7 @@ function render(){
       : TOP.map(function(f){
           return '<div style="margin:12px 0"><b>'+f.t+"</b>"+
             '<p style="margin:3px 0 6px;font-size:15px">'+f.d+"</p>"+
-            '<button type="button" class="btn" data-news-go="'+f.go+'">Try it</button></div>';
+            '<button type="button" class="btn" data-news-go="'+f.go+'" aria-label="Try it: '+f.t+'">Try it</button></div>';
         }).join(""))+
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">'+
       '<button type="button" class="btn primary" id="wildNewsGot" style="flex:1">Got it</button>'+
@@ -13638,6 +13638,12 @@ function render(){
   else if(p) intro.appendChild(n);
   else intro.insertBefore(n,intro.firstChild);
   n.querySelector("#wildNewsToggle").onclick=function(){
+    s.expanded=!s.expanded; save(); render();
+  };
+  /* The whole bar is the target, not just the small Show/Hide button;
+     the button keeps its own click so it never toggles twice. */
+  n.querySelector("#wildNewsBar").onclick=function(e){
+    if(e.target.closest&&e.target.closest("button")) return;
     s.expanded=!s.expanded; save(); render();
   };
   n.querySelectorAll("[data-news-go]").forEach(function(b){
