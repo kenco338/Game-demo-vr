@@ -11154,6 +11154,13 @@ function xrPauseContent(){
       }).map(function(id){return WEAPON_DEFS[id].short;}).join(", ")+
       "\n\n"+buttonForAction("swap")+" swaps guns. Grip a holster to draw that gun.",
     buttons:[{label:"Back",fn:go("more")}]};
+  /* wild-xr-apps:start */
+  if(page==="apps") return {title:"Other apps",
+    body:window.WildAutosave?window.WildAutosave.xrAppsBody():"",
+    buttons:(window.WildAutosave?window.WildAutosave.apps:[]).map(function(a){
+      return {label:a[0],fn:function(){ window.WildAutosave.go(a[1]); }};
+    }).concat([{label:"Back",fn:go("main")}])};
+  /* wild-xr-apps:end */
   /* Exactly the same four as flat pause. */
   return {title:"Paused",
     body:(XR.autopauseReason?XR.autopauseReason+" · the game paused itself.\n\n":"")+
@@ -11162,7 +11169,8 @@ function xrPauseContent(){
       {label:"Resume",fn:function(){ xrResume(); }},
       {label:"Map",fn:function(){ openPauseMap(true); }},
       {label:"Settings",fn:go("settings")},
-      {label:"Quit",fn:function(){ quitToTitle(); }}
+      {label:"Other apps",fn:go("apps")},
+      {label:"Quit",fn:function(){ if(window.WildAutosave) window.WildAutosave.save(true); quitToTitle(); }}
     ]};
 }
 function enterVR(){
@@ -12473,7 +12481,7 @@ function xrContent(){
     }
     if(label) buttons.push({label:label,el:b,disabled:!!b.disabled,selected:b.getAttribute("aria-pressed")==="true"});
   });
-  buttons=buttons.slice(0,5);
+  buttons=window.WildAutosave&&S.intro?window.WildAutosave.xrTitleButtons(buttons):buttons.slice(0,5);
   buttons.push({label:"Exit VR",exit:true});
   return {title:title,body:body.filter(Boolean).join("\n\n"),buttons:buttons,map:isMap};
 }
@@ -13275,10 +13283,19 @@ function startGame(){
    hold the page blank. */
 requestAnimationFrame(function(){ setTimeout(startGame,0); });
 </script>
+<!-- wild-autosave:start -->
 <script>
 /* Deploy-layer autosave for the GitHub VR copy. Per-device browser
    storage, reusing the game's own validated WILD1 save code.
-   Links only for other apps: no private data in this file. */
+   Links only for other apps: no private data in this file.
+   Hardening (Dec 12, 2026 predictive audit):
+   - each Adventure slot is validated on its own; a damaged slot is
+     filled only from that same slot's backup, never another slot
+   - writing never backs up a damaged record over a good backup
+   - a full device (quota) drops the backup before giving up the save,
+     and a save that still fails says so instead of pretending
+   - starting over names the exact save it will replace, every time
+   - Quit and app links save BEFORE the game leaves the adventure */
 (function(){
 "use strict";
 var KEY="wild-autosave-v1", BAK="wild-autosave-v1-backup";
@@ -13286,36 +13303,78 @@ var APPS=[["Hub","https://kene-vr-hub.kenco338.workers.dev"],
 ["Chelsea","https://tiny-forest-2725.kenco338.workers.dev"],
 ["Control","https://quiet-dawn-bfd0.kenco338.workers.dev"],
 ["Creation","https://creation-vr.kenco338.workers.dev"]];
+var saveError=false;
 function store(){ try{ var s=window.localStorage; s.getItem(KEY); return s; }catch(e){ return null; } }
 function validCode(c){
   try{
-    if(!c||String(c).indexOf("WILD1.")!==0) return false;
-    var d=JSON.parse(decodeURIComponent(escape(atob(String(c).slice(6)))));
-    return !!(d&&d.s&&typeof d.s.seed==="number"&&isFinite(d.s.seed));
+    if(typeof c!=="string"||c.indexOf("WILD1.")!==0||c.length>500000) return false;
+    var d=JSON.parse(decodeURIComponent(escape(atob(c.slice(6)))));
+    /* Same gate the game itself uses, plus: a title-screen state is
+       not an adventure anyone can continue. Old WILD1 codes pass. */
+    return !!(d&&d.s&&typeof d.s==="object"&&!Array.isArray(d.s)&&
+      typeof d.s.seed==="number"&&isFinite(d.s.seed)&&d.s.intro!==true);
   }catch(e){ return false; }
+}
+function cleanEntry(e){
+  if(!e||typeof e!=="object"||!validCode(e.code)) return null;
+  return {code:e.code,
+    at:(typeof e.at==="number"&&isFinite(e.at)&&e.at>0)?e.at:0,
+    hp:(typeof e.hp==="number"&&isFinite(e.hp))?e.hp:null,
+    place:String(e.place||"Adventure").slice(0,60)};
+}
+function cleanRecord(d){
+  var out={v:1,active:1,slots:{},at:(d&&typeof d.at==="number"&&isFinite(d.at))?d.at:0}, a=d&&+d.active;
+  out.active=(a===1||a===2||a===3)?a:1;
+  if(d&&d.slots&&typeof d.slots==="object")
+    [1,2,3].forEach(function(n){ var e=cleanEntry(d.slots[n]); if(e) out.slots[n]=e; });
+  return out;
 }
 function readKey(k){
   var s=store(); if(!s) return null;
   try{ var d=JSON.parse(s.getItem(k)||"null");
-    if(d&&d.slots&&typeof d.slots==="object") return d; }catch(e){}
-  return null;
+    return (d&&typeof d==="object")?d:null; }catch(e){ return null; }
 }
+/* Per slot: the live save when it is good, otherwise that same slot's
+   backup. A damaged Adventure 1 can never borrow Adventure 2. */
 function load(){
-  var d=readKey(KEY);
-  if(d&&Object.keys(d.slots).some(function(n){return d.slots[n]&&validCode(d.slots[n].code);})) return d;
-  var b=readKey(BAK);
-  if(b) return b;
-  return d||{v:1,active:1,slots:{}};
+  var main=readKey(KEY), bak=readKey(BAK);
+  var m=cleanRecord(main), b=cleanRecord(bak);
+  [1,2,3].forEach(function(n){ if(!m.slots[n]&&b.slots[n]) m.slots[n]=b.slots[n]; });
+  if(!main&&bak) m.active=b.active;
+  return m;
 }
-function write(d){
-  var s=store(); if(!s) return false;
-  try{
-    var old=s.getItem(KEY);
-    if(old&&readKey(KEY)) s.setItem(BAK,old);
-    s.setItem(KEY,JSON.stringify(d)); return true;
-  }catch(e){ return false; }
+function candidates(n){
+  var out=[], seen={};
+  [cleanRecord(readKey(KEY)).slots[n], cleanRecord(readKey(BAK)).slots[n]]
+    .forEach(function(e){ if(e&&!seen[e.code]){ seen[e.code]=1; out.push(e); } });
+  return out;
+}
+function write(d,keepBackup){
+  var s=store(); if(!s){ saveError=true; return false; }
+  d=cleanRecord(d); d.at=Date.now();
+  if(!keepBackup){
+    var prior=load(), bak=cleanRecord(readKey(BAK));
+    /* Good slots only, and at most every 30 seconds: a backup that is
+       one tick behind is poisoned by the same bad state seconds later. */
+    if(Object.keys(prior.slots).length&&Date.now()-(bak.at||0)>30000){
+      prior.at=Date.now();
+      try{ s.setItem(BAK,JSON.stringify(prior)); }catch(e){ /* save still goes first */ }
+    }
+  }
+  try{ s.setItem(KEY,JSON.stringify(d)); saveError=false; return true; }
+  catch(e){
+    /* Full device: current save first, but if it still will not fit,
+       the backup goes back exactly as it was. */
+    var bakRaw=null; try{ bakRaw=s.getItem(BAK); }catch(e0){}
+    try{ s.removeItem(BAK); s.setItem(KEY,JSON.stringify(d)); saveError=false; return true; }
+    catch(e2){
+      try{ if(bakRaw!==null) s.setItem(BAK,bakRaw); }catch(e3){}
+      saveError=true; return false;
+    }
+  }
 }
 function pacific(t){
+  if(!t) return "earlier";
   try{ return new Date(t).toLocaleString("en-US",{timeZone:"America/Los_Angeles",
     month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+" Pacific"; }
   catch(e){ return new Date(t).toLocaleString(); }
@@ -13329,103 +13388,174 @@ function inAdventure(){
   if(S.arena==="range"||S.arena==="tutorial") return false;
   return true;
 }
-var lastCode="";
+var lastSaved="", playingSlot=0, overwriteOk=null, pendingGo=null;
 function saveNow(force){
   if(!inAdventure()) return false;
   var g=game(), code;
   try{ code=g.makeSaveCode(); }catch(e){ return false; }
   if(!validCode(code)) return false;
-  if(!force&&code===lastCode) return true;
   var d=load(), S=g.state();
-  d.v=1; d.active=d.active||1;
+  /* Bound to the slot this page is playing: another tab choosing a
+     different Adventure can never redirect this run into it. */
+  if(!playingSlot) playingSlot=d.active;
+  d.active=playingSlot;
+  if(!force&&lastSaved===d.active+":"+code) return true;
   d.slots[d.active]={code:code,at:Date.now(),
     hp:typeof S.hp==="number"?S.hp:null,
     place:String(S.loc||S.walk||S.mode||"Adventure")};
-  if(write(d)){ lastCode=code; paintSaved(); return true; }
+  if(write(d)){ lastSaved=d.active+":"+code; paint(); return true; }
+  paint(); return false;
+}
+function slot(n){ var d=load(); return d.slots[n||d.active]||null; }
+function continueGame(n){
+  var d=load(); n=(n===1||n===2||n===3)?n:d.active;
+  var tries=candidates(n);
+  for(var i=0;i<tries.length;i++){
+    try{
+      game().loadSaveCode(tries[i].code);
+      d.active=n; d.slots[n]=tries[i];
+      /* Recovering from the backup must not back the bad copy up first. */
+      playingSlot=n; write(d,i>0);
+      lastSaved=n+":"+tries[i].code;
+      return true;
+    }catch(e){ /* same slot's backup is the only other try */ }
+  }
   return false;
 }
-function slot(){ var d=load(); return d.slots[d.active||1]||null; }
-function continueGame(n){
-  var d=load(); if(n) d.active=n;
-  var s=d.slots[d.active||1];
-  if(!s||!validCode(s.code)){
-    var b=readKey(BAK); s=b&&b.slots[(b.active||1)];
-    if(!s||!validCode(s.code)) return false;
-  }
-  write(d);
-  try{ game().loadSaveCode(s.code); lastCode=s.code; return true; }
-  catch(e){
-    var bk=readKey(BAK), bs=bk&&bk.slots[(bk.active||1)];
-    if(bs&&validCode(bs.code)){ try{ game().loadSaveCode(bs.code); return true; }catch(e2){} }
-    return false;
-  }
+function xrAppsBody(){
+  if(saveError) return "Could not save on this device. Tap an app again to go anyway.";
+  return inAdventure()?"Your game saves first. Continue is waiting when you come back."
+    :"Your Adventure save stays as it was.";
 }
-function el(html){ var d=document.createElement("div"); d.innerHTML=html; return d.firstChild; }
-function paintSaved(){
-  var n=document.getElementById("wildSaved"), s=slot();
-  if(n&&s) n.textContent="Saved "+pacific(s.at);
+function xrTitleButtons(buttons){
+  /* The XR panel keeps five overlay buttons; on the title that used to
+     cut Play off behind the slots. Continue, Play, slots, difficulty —
+     app links live in pause, where they are native. */
+  function pick(f){ return buttons.filter(function(b){ return b.el&&f(b.el); }); }
+  return pick(function(e){ return e.id==="wildGo"; })
+    .concat(pick(function(e){ return e.dataset&&e.dataset.act==="begin"; }))
+    .concat(pick(function(e){ return e.dataset&&e.dataset.wildSlot; }))
+    .concat(pick(function(e){ return e.dataset&&e.dataset.act==="diff"; }));
 }
-function appsHtml(){
-  return '<div id="wildApps" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'+
+function go(url){
+  if(inAdventure()&&!saveNow(true)){
+    paint();
+    if(!pendingGo||pendingGo.url!==url||Date.now()-pendingGo.at>15000){
+      pendingGo={url:url,at:Date.now()}; return false;
+    }
+  }
+  pendingGo=null;
+  var done=false, nav=function(){ if(!done){ done=true; window.location.href=url; } };
+  try{
+    var xr=game()&&game().xr, s=xr&&xr.session;
+    if(s&&s.end){ var p=s.end(); if(p&&p.then) p.then(nav,nav); setTimeout(nav,900); return; }
+  }catch(e){}
+  nav();
+}
+function statusText(){
+  if(saveError||!store()) return "Could not save on this device.";
+  var d=load(), s=d.slots[d.active];
+  return s?("Adventure "+d.active+" · Saved "+pacific(s.at))
+          :("Adventure "+d.active+" · empty");
+}
+function appsHtml(withStatus){
+  return '<div class="wildApps" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'+
     APPS.map(function(a){ return '<button type="button" class="btn" data-wild-app="'+a[1]+'">'+a[0]+'</button>'; }).join("")+
-    '<span id="wildSaved" style="align-self:center;font-size:13px;opacity:.85"></span></div>';
+    (withStatus?'<span class="wildSaved" style="align-self:center;font-size:13px;opacity:.85"></span>':"")+'</div>';
 }
-function wire(root){
+function wireApps(root){
   root.querySelectorAll("[data-wild-app]").forEach(function(b){
-    b.onclick=function(){ saveNow(true); window.location.href=b.getAttribute("data-wild-app"); };
+    b.onclick=function(){ go(b.getAttribute("data-wild-app")); };
   });
-  paintSaved();
+}
+function paint(){
+  document.querySelectorAll(".wildSaved").forEach(function(n){ n.textContent=statusText(); });
+}
+function signature(){
+  var d=load();
+  return d.active+"|"+[1,2,3].map(function(n){
+    return d.slots[n]?d.slots[n].at+":"+d.slots[n].code.length:"-"; }).join("|")+
+    "|"+(saveError?"err":"ok");
 }
 function inject(){
   if(!game()) return;
   var intro=document.querySelector(".intropanel");
-  if(intro&&!document.getElementById("wildContinue")){
-    var d=load(), s=slot(), box=document.createElement("div"); box.id="wildContinue";
-    if(s&&validCode(s.code)){
-      box.innerHTML='<div class="row"><button class="btn primary" id="wildGo" style="flex:1;font-size:20px">Continue</button></div>'+
-        '<p id="wildSaved" style="margin:6px 0"></p>'+
-        '<div style="display:flex;gap:8px">'+[1,2,3].map(function(n){
-          return '<button type="button" class="btn" data-wild-slot="'+n+'">Adventure '+n+(d.slots[n]?"":" · empty")+'</button>';
-        }).join("")+'</div>';
+  if(intro){
+    var sig=signature(), box=document.getElementById("wildContinue");
+    if(!box||box.dataset.sig!==sig||!intro.contains(box)){
+      if(box) box.remove();
+      var d=load(), s=d.slots[d.active];
+      box=document.createElement("div"); box.id="wildContinue"; box.dataset.sig=sig;
+      box.innerHTML=
+        (s?'<div class="row"><button class="btn primary" id="wildGo" style="flex:1;font-size:20px">Continue</button></div>':"")+
+        '<p class="wildSaved" style="margin:6px 0"></p>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">'+[1,2,3].map(function(n){
+          return '<button type="button" class="btn" data-wild-slot="'+n+'"'+
+            (n===d.active?' aria-pressed="true" style="outline:2px solid #ff8a2a"':"")+
+            '>Adventure '+n+(d.slots[n]?"":" · empty")+'</button>';
+        }).join("")+'</div>'+appsHtml();
       intro.insertBefore(box,intro.children[2]||null);
-      box.querySelector("#wildGo").onclick=function(){ continueGame(); };
+      var goBtn=box.querySelector("#wildGo");
+      if(goBtn) goBtn.onclick=function(){ continueGame(); };
       box.querySelectorAll("[data-wild-slot]").forEach(function(b){
         b.onclick=function(){
-          var n=+b.getAttribute("data-wild-slot"), dd=load(); dd.active=n; write(dd);
-          if(dd.slots[n]&&validCode(dd.slots[n].code)) continueGame(n);
-          else { var c=document.getElementById("wildContinue"); if(c)c.remove(); }
+          var n=+b.getAttribute("data-wild-slot"), dd=load();
+          if(dd.slots[n]){ continueGame(n); return; }
+          dd.active=n; playingSlot=n; write(dd); lastSaved=""; inject();
         };
       });
-    }else{
-      box.innerHTML='<p id="wildSaved"></p>'; intro.appendChild(box);
+      wireApps(box); paint();
     }
-    var apps=el(appsHtml()); intro.appendChild(apps); wire(intro); paintSaved();
   }
   var sheet=document.getElementById("sheet");
-  if(sheet&&!sheet.hidden&&!sheet.querySelector("#wildApps")){
-    var a=el(appsHtml()); sheet.appendChild(a); wire(sheet);
+  if(sheet&&!sheet.hidden&&!sheet.querySelector(".wildApps")){
+    var wrap=document.createElement("div"); wrap.innerHTML=appsHtml(true);
+    var a=wrap.firstChild; sheet.appendChild(a); wireApps(a);
     var sv=document.createElement("button"); sv.className="btn"; sv.textContent="Save now";
-    sv.onclick=function(){ saveNow(true); paintSaved(); }; a.insertBefore(sv,a.firstChild);
+    sv.onclick=function(){ saveNow(true); paint(); }; a.insertBefore(sv,a.firstChild);
+    paint();
   }
 }
 document.addEventListener("click",function(e){
-  var b=e.target.closest&&e.target.closest('[data-act="begin"],[data-act="newrun"],[data-act="reroll"]');
-  if(b&&slot()&&validCode(slot().code)&&!b.dataset.wildOk){
-    if(!window.confirm("Start a new game? Your saved Adventure stays in its slot until you save over it.")){
+  if(!e.target.closest) return;
+  var b=e.target.closest('[data-act="begin"],[data-act="newrun"],[data-act="reroll"],[data-act="loadsave"]');
+  if(b){
+    var act=b.dataset.act, d=load(), s=d.slots[d.active];
+    if(act==="loadsave"){
+      var ta=document.getElementById("loadCode"), code=ta?String(ta.value||"").trim():"";
+      if(!validCode(code)||(s&&code===s.code)) return;  /* game explains a bad code */
+    }
+    if(act==="begin"&&s){
+      var seed=null;
+      try{ seed=JSON.parse(decodeURIComponent(escape(atob(s.code.slice(6))))).s.seed; }catch(err){}
+      if(game()&&game().state().seed===seed) s=null;  /* same run after Quit */
+      if(overwriteOk&&overwriteOk.slot===d.active&&Date.now()-overwriteOk.at<600000) s=null;
+    }
+    if(s&&!window.confirm((act==="loadsave"?"Resume from this code in Adventure "
+          :"Start a new game in Adventure ")+d.active+
+        "? It will replace the save from "+pacific(s.at)+
+        " as soon as the new game autosaves. Your other Adventures stay.")){
       e.preventDefault(); e.stopPropagation(); return;
     }
-    b.dataset.wildOk="1";
+    playingSlot=d.active; lastSaved="";
+    if(act==="newrun"||act==="reroll") overwriteOk={slot:d.active,at:Date.now()};
+    return;
   }
-  if(e.target.closest&&e.target.closest('#pauseBtn,[data-act="quit"],[data-act="tab"]')) setTimeout(function(){saveNow(true);},0);
+  /* Before the game handles it: Quit leaves the adventure, so saving
+     afterwards would find nothing to save. */
+  if(e.target.closest('#pauseBtn,[data-act="quit"],[data-act="tab"],[data-act="menu"]'))
+    saveNow(true);
 },true);
 setInterval(function(){ saveNow(false); inject(); },4000);
 setInterval(inject,600);
 window.addEventListener("pagehide",function(){ saveNow(true); });
 window.addEventListener("beforeunload",function(){ saveNow(true); });
 document.addEventListener("visibilitychange",function(){ if(document.hidden) saveNow(true); });
-window.WildAutosave={save:saveNow,load:load,continueGame:continueGame,valid:validCode,slot:slot};
+window.WildAutosave={save:saveNow,load:load,continueGame:continueGame,
+  valid:validCode,slot:slot,go:go,apps:APPS,xrAppsBody:xrAppsBody,
+  xrTitleButtons:xrTitleButtons};
 })();
-
 </script>
+<!-- wild-autosave:end -->
 </body>
 </html>
