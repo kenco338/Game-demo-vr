@@ -7670,6 +7670,7 @@ function quitToTitle(){
   G.key=""; ensureScene(); render();
 }
 function setRow(key,label,help,control){
+  control=String(control).replace('aria-label="'+key+'"','aria-label="'+escHtml(label)+'"');
   return '<div class="setrow"><div><b>'+label+'</b><span>'+help+'</span></div><div>'+control+'</div></div>';
 }
 function sel(key,opts){
@@ -7692,7 +7693,7 @@ function settingsExtrasHtml(){
     '<button class="btn" data-act="tab" data-v="save">Save</button>'+
     '<button class="btn" data-act="bug">Report a bug</button>'+
     '<button class="btn" data-act="newrun">New run</button>'+
-    '<button class="btn" data-act="tab" data-v="advanced">Advanced</button></div><p id="bugMsg"></p>'+
+    '<button class="btn" data-act="tab" data-v="advanced">Advanced</button></div><p id="bugMsg" role="status" aria-live="polite"></p>'+
     (live?"":'<p>Ammo never runs out. Health refills after a fight.</p>');
 }
 function settingsHtml(){
@@ -7773,7 +7774,7 @@ function kitHtml(){
     return '<div class="shoprow"><div class="body"><b>'+w.name+'</b><span>'+
       (slot!==undefined?"Carried "+(slot+1)+" · ":"Backpack · ")+
       (S.mags[id]||0)+"/"+magCapacity(id)+" · "+w.hint+'</span></div>'+
-      '<button class="btn'+(weaponDef().id===id?" primary":"")+'" data-act="usegun" data-v="'+id+'">'+
+      '<button class="btn'+(weaponDef().id===id?" primary":"")+'" data-act="usegun" data-v="'+id+'" aria-label="'+escHtml(weaponDef().id===id?w.name+" in hand":"Use "+w.name)+'">'+
       (weaponDef().id===id?"In hand":"Use")+'</button></div>';
   };
   var owned=Object.keys(S.ownedWeapons).filter(function(id){return S.ownedWeapons[id];});
@@ -7797,7 +7798,7 @@ function kitHtml(){
     '<h3>Attachments'+(atts.length?' · '+atts.length:"")+'</h3>'+
     (atts.length?atts.map(function(id){
       return '<div class="shoprow"><div class="body"><b>'+ATTACHMENTS[id].name+'</b><span>'+
-        ATTACHMENTS[id].hint+'</span></div><button class="btn" data-act="attachment" data-v="'+id+'">'+
+        ATTACHMENTS[id].hint+'</span></div><button class="btn" data-act="attachment" data-v="'+id+'" aria-pressed="'+(S.attachmentOn[id]!==false)+'" aria-label="'+escHtml(ATTACHMENTS[id].name)+'">'+
         (S.attachmentOn[id]===false?"Off":"On")+'</button></div>';
     }).join(""):'<p>None yet.</p>')+
     foundHtml()+
@@ -7830,7 +7831,7 @@ function advancedHtml(){
     '<div class="row">'+(S.fight&&S.fight.live
       ?'<button class="btn" disabled>Training · after this fight</button>'
       :'<button class="btn" data-act="tutorial">Training</button>')+
-    '<button class="btn" data-act="bug">Report a bug</button></div><p id="bugMsg"></p>'+
+    '<button class="btn" data-act="bug">Report a bug</button></div><p id="bugMsg" role="status" aria-live="polite"></p>'+
     '<h3>Test, FPS and seed</h3><p>Seed '+mapSeedCode()+' · '+GAME_VERSION+'</p>'+testHtml();
 }
 
@@ -7841,10 +7842,10 @@ function saveHtml(){
     '<p>Keep this code anywhere. Paste it back and you are exactly here.'+
     (S.fight&&S.fight.live?" Mid-fight, it starts at this fight.":"")+'</p>'+
     '<textarea class="savecode" id="saveCode" readonly aria-label="Your save code">'+escHtml(makeSaveCode())+'</textarea>'+
-    '<div class="row"><button class="btn primary" data-act="copysave">Copy save code</button><span id="copyMsg" style="color:#7fb8ff;font-size:13px;font-weight:700"></span></div>'+
+    '<div class="row"><button class="btn primary" data-act="copysave">Copy save code</button><span id="copyMsg" role="status" aria-live="polite" style="color:#7fb8ff;font-size:13px;font-weight:700"></span></div>'+
     '<h3>Resume a run</h3>'+
     '<textarea class="savecode" id="loadCode" placeholder="Paste a WILD1. save code here" aria-label="Paste a save code"></textarea>'+
-    '<div class="row"><button class="btn" data-act="loadsave">Resume from code</button><span id="loadMsg" style="color:#ffb59a;font-size:13px;font-weight:700"></span></div>';
+    '<div class="row"><button class="btn" data-act="loadsave">Resume from code</button><span id="loadMsg" role="status" aria-live="polite" style="color:#ffb59a;font-size:13px;font-weight:700"></span></div>';
 }
 function testRows(rows){
   return '<div class="vrrows">'+rows.map(function(r){
