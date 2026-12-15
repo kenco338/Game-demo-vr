@@ -1135,7 +1135,7 @@ function objective(){
     return [GATESET.title,GATESET.sub||"Walk through one of the marked doorways."];
   }
   if(S.stage===0)
-    return ["Talk to Mara","Go to Mara under the tower and talk to her."];
+    return ["Talk to Mara","Under the tower. Mara: quest · Finn: guns · June: healing."];
   if(S.stage===4)
     return ["Run complete","The grid is back. Start a new run in Settings when you are ready."];
   if(S.stage===3){
@@ -1262,6 +1262,7 @@ function introHtml(){
   var chosen=diffs.filter(function(d){ return d[0]===SET.difficulty; })[0]||diffs[1];
   return '<div class="panel floatpanel intropanel"><h2>Three nights dark</h2>'+
     '<p>Talk to Mara under the tower, then head through the east gate. The safe range is southeast.</p>'+
+    '<p>Everyone helps differently — Mara: quest · Finn: guns · June: healing.</p>'+
     (onVrSite()?"":'<a class="vrsitebtn" href="'+VR_SITE+'" target="_blank" rel="noopener">Open VR version →</a>')+
     '<div class="diffrow" role="group" aria-label="Difficulty">'+diffs.map(function(d){
       var on=SET.difficulty===d[0];
@@ -1576,6 +1577,10 @@ function dialogHtml(){
 /* Every person who can appear has one plain job, named before you
    talk and confirmed after. No decorative NPCs, no spent favours
    standing around doing nothing. */
+function carriedMagazinesFull(){
+  return (S.guns||[]).every(function(id){
+    return S.mags[id]===undefined||S.mags[id]>=magCapacity(id); });
+}
 function npcFunction(id,context){
   if(id==="mara") return S.stage===0?"Quest · opens the east gate"
     :S.stage===3?"Give her the ignition core"
@@ -1583,17 +1588,22 @@ function npcFunction(id,context){
     :"Where to go next";
   if(id==="finn") return S.finnDone?"Gun bench · refill both magazines"
     :"Opens two doorways · Edge or Rivets";
-  if(id==="june") return "Heal · tonic if you are out";
+  if(id==="june") return S.hp<S.maxhp?(S.tonic?"Heal":"Heal · tonic +1")
+    :(S.tonic?"Full health · you have a tonic":"Tonic +1");
   if(id==="waykeeper") return S.wayQuest===0?"Quest · clear one wild den"
     :S.wayQuest===1&&S.densCleared>0?"Quest reward · ◉ +8 and a tonic"
     :S.wayQuest===1?"Quest hint · where the dens are"
     :"Cave or shortcut home";
-  if(id==="wayshop") return "Shop · tonic ◉3 · lining ◉5";
-  if(id==="wayhealer") return "Heal";
+  if(id==="wayshop") return S.lining?"Shop · tonic ◉3"
+    :"Shop · tonic ◉3 · lining ◉5";
+  if(id==="wayhealer") return S.hp<S.maxhp?"Heal":"Full health";
   var d=typeof survivorDef==="function"?survivorDef(id):null;
   if(d){
     if(context==="wild") return "Rescue · send to Emberwick";
     if(S.worldState["survivor:"+id+":"+S.loop]) return "Shop · tonic ◉3";
+    /* one-time gifts say when they are worth taking, never before */
+    if(id==="cass"&&S.hp>=S.maxhp) return "Heal when hurt";
+    if(id==="sella"&&carriedMagazinesFull()) return "Refill magazines when low";
     return {sella:"Refill both magazines",oren:"Mark map hints",
       petra:"Tonic +1 · yard hint",noor:"Tonic +1",cass:"Heal",
       ilsa:"Tonic +1 · cave is east"}[id]||"Help";
@@ -1604,7 +1614,8 @@ function npcFeedback(msg,x,z){
   var q=(x===undefined||z===undefined)?objectivePoint():{x:x,z:z};
   if(typeof XR!=="undefined"&&XR)
     XR.feedback={msg:msg,x:q.x,z:q.z,
-      until:(typeof clock!=="undefined"?clock:0)+4.5};
+      until:(typeof clock!=="undefined"?clock:0)+6};
+  if(typeof refreshNpcPlates==="function") refreshNpcPlates();
   toast(msg);
 }
 function finishDialog(){
@@ -2711,7 +2722,7 @@ function clearWalkObjects(){
   G.walkObjs=[]; G.walkNpcs={}; G.walkScene=null; G.platforms=[]; G.surfaces=[];
   G.interactables=[]; G.walkTriggers=[]; G.autoLoot=[]; G.critters=[]; G.carts=[]; G.collapses=[]; G.alarms=[];
   G.roamers=[]; G.walkHazards=[]; G.rain=null; G.highChest=null; G.mirror=null;
-  G.walkBeacon=null; G.survivorWalk=null; G.rangeTargets=[];
+  G.walkBeacon=null; G.survivorWalk=null; G.rangeTargets=[]; G.npcPlates=[];
   if(G.baseObstacles) G.obstacles=G.baseObstacles.slice();
 }
 /* One height system for walking, fights, enemies and VR. Ramps and
@@ -2816,7 +2827,152 @@ function nameSprite(text,color){
   var m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
   m.scale.set(1.9,.48,1); m.userData.visibleText=String(text); return m;
 }
-function buildPerson(id){
+/* npc-plates-2026-12-14 — Kene: the people give different stuff, so
+   say so where you can see it. One plate over every person: name,
+   what they give right now (npcFunction, the same words as the
+   prompt and dialog), and a shape cue — never colour alone. The
+   plate redraws only when its words change. */
+function npcPlateKind(id,context,text){
+  if(context==="wild") return "rescue";
+  if(/^Shop/.test(text)) return "shop";
+  if(/map/i.test(text)) return "map";
+  if(/magazine|doorway/i.test(text)) return "gun";
+  if(/quest/i.test(text)) return "quest";   /* a quest paying a tonic is still a quest */
+  if(/heal|tonic|health/i.test(text)) return "heal";
+  if(id==="mara"||id==="waykeeper"||/quest|core|gate/i.test(text)) return "quest";
+  return "help";
+}
+var NPC_PLATE_COLORS={quest:"#ffd166",gun:"#ff7a1a",heal:"#8fd6b4",
+  shop:"#7fb8ff",rescue:"#c9a7ff",map:"#4da3ff",help:"#d3dbe9"};
+function plateRr(g,x,y,w,hh,r){
+  g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+hh,r);
+  g.arcTo(x+w,y+hh,x,y+hh,r); g.arcTo(x,y+hh,x,y,r);
+  g.arcTo(x,y,x+w,y,r); g.closePath();
+}
+function drawPlateIcon(g,kind,cx,cy,color){
+  g.fillStyle=color; g.beginPath(); g.arc(cx,cy,58,0,6.29); g.fill();
+  g.fillStyle="#10131a"; g.strokeStyle="#10131a";
+  if(kind==="quest"){
+    g.font="800 92px sans-serif"; g.textAlign="center"; g.fillText("!",cx,cy+34);
+  }else if(kind==="heal"){
+    g.fillRect(cx-13,cy-38,26,76); g.fillRect(cx-38,cy-13,76,26);
+  }else if(kind==="gun"){
+    g.beginPath(); g.moveTo(cx-46,cy-4); g.lineTo(cx-24,cy-20);
+    g.lineTo(cx-24,cy+2); g.lineTo(cx-38,cy+20); g.closePath(); g.fill();
+    g.fillRect(cx-24,cy-22,70,12);          /* barrel */
+    g.fillRect(cx+32,cy-33,8,12);           /* sight */
+    g.beginPath(); g.moveTo(cx-2,cy-10); g.lineTo(cx+12,cy-10);
+    g.lineTo(cx+4,cy+34); g.lineTo(cx-10,cy+30); g.closePath(); g.fill();
+    g.fillRect(cx-22,cy-10,10,26);          /* grip */
+  }else if(kind==="shop"){
+    g.lineWidth=9; g.beginPath(); g.arc(cx,cy,32,0,6.29); g.stroke();
+    g.beginPath(); g.arc(cx,cy,10,0,6.29); g.fill();
+  }else if(kind==="rescue"){
+    g.fillRect(cx-30,cy-42,8,84);
+    g.beginPath(); g.moveTo(cx-22,cy-42); g.lineTo(cx+38,cy-24);
+    g.lineTo(cx-22,cy-4); g.closePath(); g.fill();
+  }else if(kind==="map"){
+    g.beginPath(); g.arc(cx,cy-12,30,0,6.29); g.fill();
+    g.beginPath(); g.moveTo(cx-24,cy+4); g.lineTo(cx+24,cy+4);
+    g.lineTo(cx,cy+46); g.closePath(); g.fill();
+    g.fillStyle=color; g.beginPath(); g.arc(cx,cy-12,12,0,6.29); g.fill();
+  }else{
+    g.beginPath();
+    for(var i=0;i<8;i++){ var a=i*Math.PI/4-Math.PI/2, r=i%2?15:42;
+      var x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r;
+      if(i) g.lineTo(x,y); else g.moveTo(x,y); }
+    g.closePath(); g.fill();
+  }
+}
+function paintNpcPlate(sp,name,text,kind){
+  var c=sp.userData.canvas, g=c.getContext("2d"), color=NPC_PLATE_COLORS[kind];
+  g.clearRect(0,0,720,200);
+  plateRr(g,5,5,710,190,34);
+  g.fillStyle="rgba(7,9,13,.93)"; g.fill();
+  g.strokeStyle=color; g.lineWidth=7; g.stroke();
+  drawPlateIcon(g,kind,88,100,color);
+  g.textAlign="left";
+  var ns=58;
+  g.font="800 "+ns+"px 'Alegreya Sans SC', sans-serif";
+  while(g.measureText(name).width>524&&ns>28){
+    ns-=2; g.font="800 "+ns+"px 'Alegreya Sans SC', sans-serif";
+  }
+  g.fillStyle="#f2f0eb"; g.fillText(name,172,72);
+  /* Service words: wrap to at most two lines, shrink only if a long
+     line still will not fit — never clipped, never cut short. */
+  var fs=44, lines=[];
+  while(fs>=26){
+    g.font="700 "+fs+"px sans-serif"; lines=[]; var line="";
+    String(text).split(" ").forEach(function(w){
+      var t=line?line+" "+w:w;
+      if(g.measureText(t).width>524&&line){ lines.push(line); line=w; }
+      else line=t;
+    });
+    if(line) lines.push(line);
+    if(lines.length<=2&&lines.every(function(l){
+      return g.measureText(l).width<=524; })) break;
+    fs-=3;
+  }
+  g.fillStyle=color;
+  lines.slice(0,2).forEach(function(l,i){
+    g.fillText(l,172,lines.length>1?128+i*50:146);
+  });
+  sp.userData.plateName=name; sp.userData.plateText=text;
+  sp.userData.plateKind=kind; sp.userData.plateLines=lines.length;
+  sp.userData.visibleText=name+" · "+text;
+  sp.userData.redraws=(sp.userData.redraws||0)+1;
+  sp.userData.tex.needsUpdate=true;
+}
+function npcPlateName(id){
+  if(PEOPLE[id]) return PEOPLE[id].name;
+  var d=typeof survivorDef==="function"?survivorDef(id):null;
+  return d?d.name:"";
+}
+function makeNpcPlate(id,context,opts){
+  var c=document.createElement("canvas"); c.width=720; c.height=200;
+  var tex=new THREE.CanvasTexture(c);
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,
+    transparent:true,depthWrite:false}));
+  /* Big enough to read on approach, clear of the face: the person is
+     about 2.1 m tall, the plate bottom sits above the head. People
+     who stand in a row get a narrower, height-staggered plate so
+     neighbours never cut each other's words. */
+  var baseW=opts&&opts.w||3.2, baseH=baseW*200/720;
+  sp.scale.set(baseW,baseH,1);
+  /* the shop canopy (2.55 m, in front) would eat the service line */
+  sp.position.y=opts&&opts.y||(id==="wayshop"?3.28:2.84);
+  sp.userData={npcPlate:true,npcId:id,npcContext:context||"",
+    canvas:c,tex:tex,redraws:0,baseW:baseW,baseH:baseH,
+    plateY:sp.position.y,plateOpacity:1,plateDist:null};
+  var text=npcFunction(id,context||undefined);
+  paintNpcPlate(sp,npcPlateName(id),text,npcPlateKind(id,context,text));
+  G.npcPlates=G.npcPlates||[]; G.npcPlates.push(sp);
+  return sp;
+}
+function refreshNpcPlates(){
+  (G.npcPlates||[]).forEach(function(sp){
+    var u=sp.userData, text=npcFunction(u.npcId,u.npcContext||undefined);
+    var name=npcPlateName(u.npcId), kind=npcPlateKind(u.npcId,u.npcContext,text);
+    if(text!==u.plateText||name!==u.plateName||kind!==u.plateKind)
+      paintNpcPlate(sp,name,text,kind);
+    if(typeof P==="undefined"||!P||!sp.parent) return;
+    /* Full size from 6 m out, where you are deciding who to walk to.
+       Closer than that the plate shrinks in step with the distance,
+       so it never grows into a wall, and it fades away under 4.4 m —
+       at talking range the prompt and the VR card already carry the
+       same words. Both curves are continuous, so nothing pops.
+       While this person's dialog is open their plate stays hidden. */
+    var d=Math.hypot(P.x-sp.parent.position.x,P.z-sp.parent.position.z);
+    var f=clamp(d/6,.42,1);
+    sp.scale.set(u.baseW*f,u.baseH*f,1);
+    sp.position.y=u.plateY-u.baseH/2+u.baseH*f/2;   /* bottom stays over the head */
+    var t=clamp((d-2.7)/1.7,0,1), a=t*t*(3-2*t);
+    if(S.dialog&&S.dialog.who===u.npcId) a=0;
+    sp.material.opacity=a; sp.visible=a>.01;
+    u.plateDist=d; u.plateOpacity=a;
+  });
+}
+function buildPerson(id,context,plateOpts){
   var style=id==="wayshop"?"finn":id==="waykeeper"?"mara":id==="wayhealer"?"june":
     ["mara","finn","june"].indexOf(id)>-1?id:(id.length%2?"june":"finn");
   var cols={mara:{coat:0x31435f,skin:0x8a5a3c,hair:0xc9c2b4,accent:0xff7a1a},
@@ -2865,10 +3021,7 @@ function buildPerson(id){
     var cork=mesh(new THREE.CylinderGeometry(.035,.035,.07,8),mat(0x6b4a2c,.9),0,-.57,.08);
     arms[1].add(cork);
   }
-  if(PEOPLE[id]){
-    var nm=nameSprite(PEOPLE[id].name,style==="mara"?"#ffc08a":style==="june"?"#7fb8ff":"#f2f0eb");
-    nm.position.y=2.52; g.add(nm);
-  }
+  if(context!=="none"&&npcPlateName(id)) g.add(makeNpcPlate(id,context,plateOpts));
   return g;
 }
 
@@ -2956,10 +3109,6 @@ function buildNpcStation(id,x,z){
     addObstacle(x,z+1.0,.9);
   }
   addWalkObject(g);
-  var labels={finn:"GUNS",june:"HEALING",
-    waykeeper:"QUESTS",wayshop:"SHOP",wayhealer:"HEALING"};
-  if(labels[id]) worldSign(labels[id],x+(id==="finn"?-.3:.4),3.05,z+(id==="finn"?-.4:.3),
-    id==="june"||id==="wayhealer"?"#8fd6b4":"#ffc08a",3.2);
   return g;
 }
 var TOWN_RANGE={x:8,z:12.5,r:4.7};
@@ -3340,7 +3489,7 @@ function buildWalkObjects(){
       G.scene.add(pole); G.scene.add(lamp); G.walkObjs.push(pole,lamp);
     }
     if(tc>=5){
-      var statue=buildPerson("mara"); statue.position.set(3.6,.5,-6); statue.scale.setScalar(1.5);
+      var statue=buildPerson("mara","none"); statue.position.set(3.6,.5,-6); statue.scale.setScalar(1.5);
       statue.traverse(function(o){
         if(o.isMesh) o.material=mat(0x8a93a2,.95);
         if(o.isSprite) o.visible=false;   /* a statue, not a person to talk to */
@@ -3685,6 +3834,21 @@ function survivorService(id){
       '<div class="shoprow"><div class="body"><b>Tonic</b><span>◉ 3</span></div>'+
       '<button class="btn" data-act="survivorbuy" data-v="tonic">Buy</button></div>'+
       '<div class="row"><span class="sp"></span><button class="btn primary" data-act="closepanel">Done</button></div></div>';
+    render(); return;
+  }
+  /* A one-time gift that would do nothing right now is kept, not spent. */
+  if(d.service==="food"&&S.hp>=S.maxhp){
+    S.dialog={who:id,i:0,
+      lines:["You are at full health. Come back when you are hurt — the greens will keep."],
+      gain:["Heal saved for later"],
+      onEnd:function(){ npcFeedback(d.name+" · heal saved until you are hurt"); }};
+    render(); return;
+  }
+  if(d.service==="ammo"&&carriedMagazinesFull()){
+    S.dialog={who:id,i:0,
+      lines:["Your magazines are already full. Come back when they are low."],
+      gain:["Refill saved for later"],
+      onEnd:function(){ npcFeedback(d.name+" · refill saved until magazines are low"); }};
     render(); return;
   }
   var lines={ammo:"I will refill both of your magazines now.",
@@ -4064,7 +4228,7 @@ function buildLivingSystems(c){
       z:L.cart.z,min:L.cart.min,max:L.cart.max});
   }
   if(L.points.survivor&&c.survivor&&!S.survivors[c.survivor]){
-    var sq=L.points.survivor, d=survivorDef(c.survivor), person=buildPerson(c.survivor);
+    var sq=L.points.survivor, d=survivorDef(c.survivor), person=buildPerson(c.survivor,"wild");
     person.position.set(sq.x,0,sq.z); person.rotation.y=Math.atan2(P.x-sq.x,P.z-sq.z);
     addWalkObject(person);
     addInteractable({id:"survivor",npc:true,npcId:c.survivor,npcContext:"wild",
@@ -4215,9 +4379,11 @@ function buildTownExpansion(){
   }
   Object.keys(S.survivors).forEach(function(id,i){
     var d=survivorDef(id); if(!d) return;
-    var x=-7+i*2.8,z=11.5-(i%2)*1.5, person=buildPerson(id);
+    /* A wide arc facing the plaza: 3.4 m apart, ends a little nearer,
+       2.6 m plates at two heights — six people, no words cut off. */
+    var x=-8.5+i*3.4, z=11.8-Math.pow(Math.abs(x)/8.5,2)*1.6,
+      person=buildPerson(id,"",{w:2.6,y:i%2?3.22:2.72});
     person.position.set(x,0,z); person.rotation.y=Math.PI; addWalkObject(person);
-    worldSign(d.name.toUpperCase(),x,2.55,z,"#8fd6b4",1.8);
     addInteractable({id:"town-"+id,npc:true,npcId:id,x:x,z:z,y:0,r:7.5,label:"Talk to "+d.name,sub:npcFunction(id),
       fn:function(){ survivorService(id); }});
   });
@@ -4566,6 +4732,7 @@ function updateLivingWorld(dt){
 function updateWalk(dt){
   if(S.mode!=="walk"||paused||!$("sheet").hidden) return;
   if(G.walkScene!==G.scene) buildWalkObjects();
+  refreshNpcPlates();
   P.dashCd=Math.max(0,(P.dashCd||0)-dt);
   P.invuln=Math.max(0,P.invuln-dt);
   P.dashWindow=Math.max(0,P.dashWindow-dt);
@@ -8847,7 +9014,7 @@ document.addEventListener("click",function(ev){
         .catch(showReport);
     else showReport();
   }
-  else if(a==="buytonic"){ if(S.coins>=3){S.coins-=3;S.tonic++;toast("Tonic +1");} S.panel=null; render(); }
+  else if(a==="buytonic"){ if(S.coins>=3){S.coins-=3;S.tonic++;S.panel=null;toast("Tonic +1");} else toast("Not enough coin · a tonic costs ◉3"); }
   else if(a==="endless") toast("Endless is not open yet");
   else if(a==="endendless") endEndless(true);
   else if(a==="restartfight"){
@@ -10250,7 +10417,7 @@ function buildScene(loc){
   G.walkObjs=[]; G.walkNpcs={}; G.walkScene=null; G.platforms=[]; G.surfaces=[];
   G.interactables=[]; G.walkTriggers=[]; G.autoLoot=[]; G.critters=[]; G.carts=[]; G.collapses=[]; G.alarms=[];
   G.roamers=[]; G.walkHazards=[]; G.rain=null; G.highChest=null; G.mirror=null;
-  G.walkBeacon=null; G.survivorWalk=null; G.rangeTargets=[];
+  G.walkBeacon=null; G.survivorWalk=null; G.rangeTargets=[]; G.npcPlates=[];
   /* Emberwick is the same town every run. The wilds outside the gate
      are the seeded part. */
   var r=loc==="town"?mulberry32(424242)
@@ -13152,7 +13319,8 @@ window.GameDemo={state:function(){return S},player:P,input:IN,fire:fire,
   updateCombatSystems:updateCombatSystems,checkWave:checkWave,chunkCell:chunkCell,
   chunkDone:chunkDone,maybeStartChunkFight:maybeStartChunkFight,
   playableGuns:PLAYABLE_GUNS,playableItems:PLAYABLE_ITEMS,version:GAME_VERSION,bugReport:bugReport,objectivePoint:objectivePoint,objectiveDistance:objectiveDistance,objective:objective,
-  npcFunction:npcFunction,finishDialog:finishDialog,talkSurvivor:talkSurvivor,survivorService:survivorService,
+  npcFunction:npcFunction,refreshNpcPlates:refreshNpcPlates,
+  npcPlates:function(){return G.npcPlates||[]},finishDialog:finishDialog,talkSurvivor:talkSurvivor,survivorService:survivorService,
   xrCurrentPrompt:xrCurrentPrompt,xrPressA:xrPressA,xrGripPress:xrGripPress,
   xrGripRelease:xrGripRelease,xrZoneAtHand:xrZoneAtHand,xrUpdateGrab:xrUpdateGrab,
   xrSwapGun:xrSwapGun,xrDash:xrDash,xrJump:xrJump,xrTogglePause:xrTogglePause,
@@ -13305,6 +13473,137 @@ var APPS=[["Hub","https://kene-vr-hub.kenco338.workers.dev"],
 ["Control","https://quiet-dawn-bfd0.kenco338.workers.dev"],
 ["Creation","https://creation-vr.kenco338.workers.dev"]];
 var saveError=false;
+/* UI visibility gate (Dec 13, 2026): on a short narrow phone the three
+   Adventure buttons and four app links each take one row, so difficulty
+   and Play stay on the first screen. Nothing moves or disappears, taps
+   stay at least 40px tall, and taller screens are unchanged. */
+(function(){ var st=document.createElement("style");
+  st.textContent="body:has(.intropanel) .menubtn{min-height:42px}"+
+    "@media (max-width:520px) and (max-height:740px){"+
+    ".intropanel .wildSlots,.intropanel .wildApps{flex-wrap:nowrap!important}"+
+    ".intropanel .wildSlots .btn{flex:1 1 0;min-width:0;min-height:44px;padding:6px 4px;font-size:13px;line-height:1.15}"+
+    ".intropanel .wildApps .btn{flex:1 1 0;min-width:0;min-height:40px;padding:6px 4px;font-size:13.5px}}"+
+    "@media (max-width:520px) and (max-height:740px) and (orientation:portrait){"+
+    ".intropanel:has(#wildGo) .row{margin-top:10px}"+
+    ".intropanel:has(#wildGo) .wildSaved{font-size:13px;line-height:1.25}"+
+    ".intropanel:has(#wildGo) .wildApps{margin:8px 0 0!important}"+
+    ".intropanel:has(#wildGo) .vrsitebtn{min-height:44px;margin-top:9px;padding:6px 14px}"+
+    ".intropanel:has(#wildGo) .diffrow{margin-top:8px}"+
+    ".intropanel:has(#wildGo) .diffbtn{padding:6px 10px}}"+
+    /* 17:26 gate: in-game Menu (and landscape Enter VR) reach 40px by
+       spending 2px of the HUD padding above and below, so the HUD, the
+       canvas and every other control keep their exact rects; title is
+       excluded. Transparent map pin buttons widen into the gap between
+       chunks (36.4px of a 41.5px pitch at 360 wide), never overlapping. */
+    "@media (max-width:680px) and (orientation:portrait){"+
+    "body:not(:has(.intropanel)) .menubtn{min-height:40px;margin:-2px 0}}"+
+    "@media (max-width:520px) and (orientation:portrait){"+
+    ".mapchunk{transform:scaleX(1.12)}}"+
+    "@media (orientation:landscape) and (max-height:560px){"+
+    "body:not(:has(.intropanel)) .menubtn,body:not(:has(.intropanel)) .vrbtn{min-height:40px;margin:-2px 0}}"+
+    /* 18:56 gate: Settings/Advanced range sliders (36px) and short-
+       landscape sheet Back/footer/row/shop-row buttons (38px) reach
+       40px by spending the padding around them, so cards, rows, the
+       HUD and every other control keep their exact rects. Tap size
+       only: nothing moves, disappears or changes behaviour. */
+    ".setrow input[type=range]{min-height:40px;margin-top:-2px;margin-bottom:-2px}"+
+    "@media (orientation:landscape) and (max-height:560px){"+
+    "#sheet [data-act=sheetback],#sheet .wildApps .btn,#sheet .row .btn,#sheet .shoprow .btn{min-height:40px;margin-top:-1px;margin-bottom:-1px}}"+
+    /* 19:53 gate: short-landscape Save only. The sheet gives its own
+       padding and footer margin to the card, and the card's gaps
+       tighten, so the whole save code and Copy fit on the first
+       screen. Code boxes keep their full height, every control and
+       link stays, taps stay 40px, Resume is one scroll below. */
+    "@media (orientation:landscape) and (max-height:560px){"+
+    "#sheet:has(#saveCode){padding:6px 12px}"+
+    "#sheet:has(#saveCode) .wildApps{margin:4px 0!important}"+
+    ".sheetcard:has(#saveCode){padding:9px 16px}"+
+    ".sheetcard:has(#saveCode) h3{margin:8px 0 4px}"+
+    ".sheetcard:has(#saveCode) p{margin:3px 0}"+
+    ".sheetcard:has(#saveCode) .row{margin-top:7px}}"+
+    /* 22:11 gate: short-landscape title/Map taps (38px), Map pin
+       width (38.8px) and Details summary (36px) reach 40px by
+       spending the padding/margins around them, so panels, HUD and
+       every other control keep their rects. Tap size only: nothing
+       moves, disappears or changes behaviour. Playfield controls
+       (training tip, fight Pause) deliberately untouched. */
+    "@media (orientation:landscape) and (max-height:560px){"+
+    "#wildNews .btn,.intropanel .wildSlots .btn,.intropanel .wildApps .btn,.mappanel .btn{min-height:40px;margin-top:-1px;margin-bottom:-1px}"+
+    ".intropanel .vrsitebtn{min-height:40px;margin-bottom:-2px}"+
+    ".mapchunk{transform:scaleX(1.05)}}"+
+    "details.plaindetails summary{min-height:40px;margin:-2px 0}"+
+    /* 2026-12-14 02:26 gate: saved portrait title 741-860px tall gets
+       the same one-row Adventure/app buttons as short phones, so Play
+       is whole on the first screen; desktop in-game Menu reaches 40px
+       by spending 1px of HUD padding above and below. Nothing moves,
+       disappears or changes behaviour; autosave untouched. */
+    "@media (max-width:520px) and (min-height:741px) and (max-height:860px) and (orientation:portrait){"+
+    ".intropanel:has(#wildGo) .wildSlots,.intropanel:has(#wildGo) .wildApps{flex-wrap:nowrap!important}"+
+    ".intropanel:has(#wildGo) .wildSlots .btn{flex:1 1 0;min-width:0;min-height:44px;padding:6px 4px;font-size:13px;line-height:1.15}"+
+    ".intropanel:has(#wildGo) .wildApps .btn{flex:1 1 0;min-width:0;min-height:40px;padding:6px 4px;font-size:13.5px}"+
+    ".intropanel:has(#wildGo) .wildSaved{font-size:13px;line-height:1.25}}"+
+    "@media (min-width:681px) and (min-height:561px){"+
+    "body:not(:has(.intropanel)) .menubtn{min-height:40px;margin-top:-1px;margin-bottom:-1px}}"+
+    /* 2026-12-14 06:56 gate: the pause-sheet footer (Save now, four
+       app links, saved line) wrapped to three rows on a narrow phone
+       and two in short landscape, squeezing every menu card. Narrow
+       portrait gets the same one-row buttons as the title screen with
+       the saved line under them; short landscape trims only footer
+       padding/gaps so the saved line fits the button row; very short
+       portrait Save gets the 19:53 landscape card gaps. Every control
+       and word stays, taps stay 40px tall, autosave untouched. */
+    "@media (max-width:560px) and (orientation:portrait){"+
+    "#sheet{padding:6px 12px}"+
+    "#sheet .wildApps{gap:4px!important;margin:4px 0!important}"+
+    "#sheet .wildApps .btn{flex:1 1 0;min-width:0;min-height:40px;padding:6px 2px;font-size:13px}"+
+    "#sheet .wildApps .wildSaved{flex:1 1 100%;text-align:center}}"+
+    "@media (orientation:landscape) and (max-height:560px){"+
+    "#sheet{padding:6px 12px}"+
+    "#sheet .wildApps{gap:6px!important;margin:4px 0!important}"+
+    "#sheet .wildApps .btn{padding-left:10px;padding-right:10px}}"+
+    "@media (max-width:560px) and (max-height:500px) and (orientation:portrait){"+
+    ".sheetcard:has(#saveCode){padding:9px 16px}"+
+    ".sheetcard:has(#saveCode) h3{margin:8px 0 4px}"+
+    ".sheetcard:has(#saveCode) p{margin:3px 0}"+
+    ".sheetcard:has(#saveCode) .row{margin-top:7px}}"+
+    /* 2026-12-14 07:56 gate: at a very short portrait height the Save
+       code fills the card and Copy sat below it. Copy keeps its exact
+       size and words and uses the empty top edge of the card, between
+       the Save title and Back; its result line uses the empty end of
+       the Save code heading row. The code, every control and word,
+       normal heights and autosave are unchanged, and both scroll
+       with the card instead of covering anything below. */
+    "@media (min-width:356px) and (max-width:560px) and (max-height:445px) and (orientation:portrait){"+
+    ".sheetcard:has(#saveCode){position:relative}"+
+    ".sheetcard:has(#saveCode) [data-act=copysave]{position:absolute;top:9px;left:83px}"+
+    ".sheetcard:has(#saveCode) #copyMsg{position:absolute;top:58px;right:16px}}"+
+    /* 2026-12-14 09:30 check: scrolling a bad save code error into
+       view clipped Back (360x650: 35/40px, damaged code 17/40px).
+       While that error is showing on a short portrait phone, the Save
+       card uses the same tighter gaps as very short screens, so the
+       error, Back, Resume and both code boxes are whole with no
+       scroll. Normal Save, words, taps, storage and autosave are
+       unchanged. */
+    "@media (max-width:560px) and (max-height:700px) and (orientation:portrait){"+
+    ".sheetcard:has(#loadMsg:not(:empty)) h3{margin:8px 0 4px}"+
+    ".sheetcard:has(#loadMsg:not(:empty)) p{margin:3px 0}"+
+    ".sheetcard:has(#loadMsg:not(:empty)) .row{margin-top:7px}}"+
+    /* 2026-12-14 10:23 gate: on a tall narrow portrait phone the
+       Paused card was whole but only 337 of 650px, with empty space
+       above and below it. Its four buttons use 6px each of that space
+       (58 to 64px taps). Short screens, landscape, other sheets,
+       words and autosave are unchanged. */
+    "@media (max-width:560px) and (min-height:620px) and (orientation:portrait){"+
+    ".sheetcard.pausecard .pausegrid .btn{min-height:64px}}"+
+    /* 2026-12-14 10:38 gate: on a very short landscape screen the
+       one-column Paused card scrolled (650x360: Settings 47/58px,
+       Quit 0px). The same four buttons sit two by two at 68px, so
+       all are whole with no scroll. Portrait, taller landscape,
+       other sheets, words and autosave are unchanged. */
+    "@media (orientation:landscape) and (max-height:380px) and (min-width:560px){"+
+    ".sheetcard.pausecard .pausegrid{grid-template-columns:1fr 1fr}"+
+    ".sheetcard.pausecard .pausegrid .btn{min-height:68px}}";
+  document.head.appendChild(st); })();
 function store(){ try{ var s=window.localStorage; s.getItem(KEY); return s; }catch(e){ return null; } }
 function validCode(c){
   try{
@@ -13490,7 +13789,7 @@ function inject(){
       box.innerHTML=
         (s?'<div class="row"><button class="btn primary" id="wildGo" style="flex:1;font-size:20px">Continue</button></div>':"")+
         '<p class="wildSaved" style="margin:6px 0"></p>'+
-        '<div style="display:flex;gap:8px;flex-wrap:wrap">'+[1,2,3].map(function(n){
+        '<div class="wildSlots" style="display:flex;gap:8px;flex-wrap:wrap">'+[1,2,3].map(function(n){
           return '<button type="button" class="btn" data-wild-slot="'+n+'"'+
             (n===d.active?' aria-pressed="true" style="outline:2px solid #ff8a2a"':"")+
             '>Adventure '+n+(d.slots[n]?"":" · empty")+'</button>';
@@ -13529,7 +13828,10 @@ document.addEventListener("click",function(e){
     if(act==="begin"&&s){
       var seed=null;
       try{ seed=JSON.parse(decodeURIComponent(escape(atob(s.code.slice(6))))).s.seed; }catch(err){}
-      if(game()&&game().state().seed===seed) s=null;  /* same run after Quit */
+      /* Same run after Quit only when this page was playing that slot:
+         a fresh page boots on the game's default seed, which can match
+         a progressed save it has never loaded. */
+      if(playingSlot===d.active&&game()&&game().state().seed===seed) s=null;
       if(overwriteOk&&overwriteOk.slot===d.active&&Date.now()-overwriteOk.at<600000) s=null;
     }
     if(s&&!window.confirm((act==="loadsave"?"Resume from this code in Adventure "
@@ -13547,6 +13849,17 @@ document.addEventListener("click",function(e){
   if(e.target.closest('#pauseBtn,[data-act="quit"],[data-act="tab"],[data-act="menu"]'))
     saveNow(true);
 },true);
+/* 2026-12-14 09:11 streamline: a bad save code explained itself below
+   the Save card fold (360x650: error 567-585, card ends 564), so the tap
+   looked dead. After the game writes that message, scroll just enough
+   to show it; valid codes and declined confirms write nothing here. */
+document.addEventListener("click",function(e){
+  if(!e.target.closest||!e.target.closest('[data-act="loadsave"]')) return;
+  setTimeout(function(){
+    var m=document.getElementById("loadMsg");
+    if(m&&m.textContent.trim()) m.scrollIntoView({block:"nearest"});
+  },0);
+});
 setInterval(function(){ saveNow(false); inject(); },4000);
 setInterval(inject,600);
 window.addEventListener("pagehide",function(){ saveNow(true); });
